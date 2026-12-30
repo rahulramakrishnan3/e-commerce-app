@@ -45,11 +45,7 @@ const normalizeMultipartProductData = (body) => {
 };
 
 const getUploadedImageUrls = (req) =>
-  (req.files || []).map((file) => {
-    const host = req.get("host");
-    const protocol = req.protocol;
-    return `${protocol}://${host}/uploads/${file.filename}`;
-  });
+  (req.files || []).map((file) => file.path);
 
 const pickProductFields = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {

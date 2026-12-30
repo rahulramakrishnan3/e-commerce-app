@@ -7,6 +7,7 @@ const {
   placeOrder,
 } = require("../controllers/orderController");
 const {
+  createProduct,
   createProducts,
   getProducts,
 } = require("../controllers/productController");
@@ -14,12 +15,14 @@ const {
 const originalProductFindById = Product.findById;
 const originalProductFindOneAndUpdate = Product.findOneAndUpdate;
 const originalProductInsertMany = Product.insertMany;
+const originalProductCreate = Product.create;
 const originalOrderCreate = Order.create;
 
 afterEach(() => {
   Product.findById = originalProductFindById;
   Product.findOneAndUpdate = originalProductFindOneAndUpdate;
   Product.insertMany = originalProductInsertMany;
+  Product.create = originalProductCreate;
   Order.create = originalOrderCreate;
 });
 
@@ -42,6 +45,31 @@ const validProductData = (name = "Knit Sweater") => ({
   category: "Sweaters",
   price: 49.99,
   stock: 10,
+});
+
+test("product creation stores Cloudinary secure image URLs", async () => {
+  const cloudinaryUrl =
+    "https://res.cloudinary.com/example/image/upload/product-image.jpg";
+  let savedProduct;
+  Product.create = async (productData) => {
+    savedProduct = productData;
+    return productData;
+  };
+
+  const res = createResponse();
+  await createProduct(
+    {
+      body: validProductData(),
+      files: [{ path: cloudinaryUrl }],
+    },
+    res,
+    (error) => {
+      throw error;
+    },
+  );
+
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(savedProduct.images, [cloudinaryUrl]);
 });
 
 test("product listing rejects unsupported sort fields", async () => {

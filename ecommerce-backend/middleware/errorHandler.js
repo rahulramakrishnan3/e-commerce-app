@@ -1,4 +1,16 @@
 const errorHandler = (error, _req, res, _next) => {
+  if (error.name === "MulterError") {
+    return res.status(400).json({
+      success: false,
+      message:
+        error.code === "LIMIT_FILE_SIZE"
+          ? "Each image must be 5 MB or smaller"
+          : error.code === "LIMIT_FILE_COUNT"
+            ? "Upload no more than 10 images"
+            : error.message,
+    });
+  }
+
   if (error.name === "ValidationError") {
     return res.status(400).json({
       success: false,

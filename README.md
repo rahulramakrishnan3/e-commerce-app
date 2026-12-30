@@ -195,7 +195,7 @@ Contact form validation is client-side only; this project has no message-deliver
 
 ## 6. Testing Guide
 
-All backend API examples below are designed for **Postman**. Keep MongoDB running and the backend server started before sending requests. Create `.env` from `.env.example`, then configure `MONGO_URI`, a private `JWT_SECRET`, and `CLIENT_URL`. Do not share or commit `.env`. From a terminal in `ecommerce-backend`, start the server with `npm start`.
+All backend API examples below are designed for **Postman**. Keep MongoDB running and the backend server started before sending requests. Create `.env` from `.env.example`, then configure `MONGO_URI`, a private `JWT_SECRET`, and `CLIENT_URL`. For product image uploads, add your Cloudinary `CLOUD_NAME`, `API_KEY`, and `API_SECRET` as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; find these values in the Cloudinary dashboard under **Settings → API Keys**. Do not share or commit `.env`. From a terminal in `ecommerce-backend`, start the server with `npm start`.
 
 ### Postman setup
 
