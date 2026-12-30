@@ -33,6 +33,16 @@ const errorHandler = (error, _req, res, _next) => {
   }
 
   const statusCode = error.statusCode || error.status || 500;
+  if (statusCode >= 500) {
+    const message = String(error.message || "Internal server error")
+      .replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, "[redacted MongoDB URI]")
+      .replace(/:\/\/[^/\s"'<>]+@/g, "://[redacted]@");
+    console.error("API request failed:", {
+      name: error.name || "Error",
+      code: error.code,
+      message,
+    });
+  }
   const message =
     process.env.NODE_ENV === "production" && statusCode === 500
       ? "Internal server error"
