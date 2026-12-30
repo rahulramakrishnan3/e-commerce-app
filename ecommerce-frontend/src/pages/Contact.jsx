@@ -70,7 +70,7 @@ function Contact() {
           />
         </label>
         <button
-          className="min-h-12 bg-[#526553] px-7 text-sm font-medium text-white hover:bg-[#3f5040]"
+          className="app-primary-button px-7"
           type="submit"
         >
           Prepare message

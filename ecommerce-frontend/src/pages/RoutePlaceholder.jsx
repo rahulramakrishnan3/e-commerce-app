@@ -25,7 +25,7 @@ function RoutePlaceholder({
             {description}
           </p>
           <Link
-            className="mt-9 inline-flex min-h-12 items-center justify-center bg-[#526553] px-7 text-sm font-medium text-white transition-colors hover:bg-[#3f5040] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#526553]"
+            className="app-primary-button mt-9 inline-flex items-center justify-center px-7"
             to={linkTo}
           >
             {linkLabel}

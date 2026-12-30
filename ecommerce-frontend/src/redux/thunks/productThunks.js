@@ -45,7 +45,23 @@ export const createProduct = createAsyncThunk(
   'products/create',
   async (product, { rejectWithValue }) => {
     try {
-      const { data } = await axiosInstance.post('/products', product)
+      const payload = product instanceof FormData ? product : new FormData()
+      if (!(product instanceof FormData)) {
+        Object.entries(product).forEach(([key, value]) => {
+          if (key === 'images' && Array.isArray(value)) {
+            value.forEach((file) => {
+              if (file instanceof File) {
+                payload.append('images', file)
+              }
+            })
+          } else if (Array.isArray(value)) {
+            payload.append(key, value.join(','))
+          } else if (value !== undefined && value !== null) {
+            payload.append(key, String(value))
+          }
+        })
+      }
+      const { data } = await axiosInstance.post('/products', payload)
       return data.product
     } catch (error) {
       return rejectWithValue(getApiError(error))
@@ -72,9 +88,20 @@ export const updateProduct = createAsyncThunk(
   'products/update',
   async ({ productId, updates }, { rejectWithValue }) => {
     try {
+      let payload = updates
+      if (!(updates instanceof FormData)) {
+        payload = new FormData()
+        Object.entries(updates).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            payload.append(key, value.join(','))
+          } else if (value !== undefined && value !== null) {
+            payload.append(key, String(value))
+          }
+        })
+      }
       const { data } = await axiosInstance.put(
         `/products/${productId}`,
-        updates,
+        payload,
       )
       return data.product
     } catch (error) {

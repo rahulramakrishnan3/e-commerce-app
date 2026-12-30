@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import ProductCard from '../components/products/ProductCard.jsx'
 import { fetchProducts } from '../redux/thunks/productThunks.js'
@@ -30,6 +30,7 @@ function Shop() {
     sort: 'createdAt:desc',
   })
   const [filterError, setFilterError] = useState('')
+  const filterFormRef = useRef(null)
 
   useEffect(() => {
     dispatch(fetchProducts(getQueryParams(page, filters)))
@@ -54,13 +55,27 @@ function Shop() {
     setFilters(nextFilters)
   }
 
+  const clearFilters = () => {
+    const emptyFilters = {
+      search: '',
+      category: '',
+      minPrice: '',
+      maxPrice: '',
+      sort: 'createdAt:desc',
+    }
+    filterFormRef.current?.reset()
+    setFilterError('')
+    setPage(1)
+    setFilters(emptyFilters)
+  }
+
   const totalPages = Math.max(pagination?.pages || 1, 1)
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#526553]">
-          The collection
+        <p className="text-xs font-semibold uppercase tracking-widest text-zari">
+          Occasion couture
         </p>
         <h1 className="mt-3 font-serif text-4xl text-[#292b25] sm:text-5xl">
           Pieces to live in.
@@ -70,9 +85,26 @@ function Shop() {
         </p>
       </div>
 
+      <div className="mb-5 flex gap-2 overflow-x-auto border-b border-parchment pb-4 dark:border-plum-border">
+        {['Silk', 'Zari', 'Handloom', 'Ready to Ship'].map((craft) => (
+          <button
+            key={craft}
+            className="app-primary-button shrink-0 px-4"
+            onClick={() => {
+              setPage(1)
+              setFilters((current) => ({ ...current, search: craft }))
+            }}
+            type="button"
+          >
+            {craft}
+          </button>
+        ))}
+      </div>
+
       <form
-        className="mb-9 grid gap-4 border-y border-[#e9e6de] py-5 sm:grid-cols-2 lg:grid-cols-5"
+        className="sticky top-0 z-20 mb-9 grid gap-4 border-y border-parchment bg-ivory py-5 dark:border-plum-border dark:bg-velvet sm:grid-cols-2 lg:grid-cols-5"
         onSubmit={submitFilters}
+        ref={filterFormRef}
       >
         <label className="text-xs font-medium text-[#625f57]">
           Search
@@ -130,10 +162,17 @@ function Shop() {
             <option value="name:asc">Name: A to Z</option>
           </select>
           <button
-            className="min-h-11 bg-[#526553] px-5 text-sm font-medium text-white hover:bg-[#3f5040]"
+            className="app-primary-button min-h-11 px-5"
             type="submit"
           >
             Apply filters
+          </button>
+          <button
+            className="app-primary-button min-h-11 px-5"
+            onClick={clearFilters}
+            type="button"
+          >
+            Clear
           </button>
         </div>
       </form>

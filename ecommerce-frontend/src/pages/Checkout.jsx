@@ -130,7 +130,7 @@ function Checkout() {
             </p>
           )}
           <button
-            className="min-h-12 w-full bg-[#526553] px-7 text-sm font-medium text-white hover:bg-[#3f5040] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+            className="app-primary-button w-full px-7 disabled:cursor-wait sm:w-auto"
             disabled={submitStatus === 'loading'}
             type="submit"
           >

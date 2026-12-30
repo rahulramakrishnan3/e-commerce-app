@@ -108,7 +108,7 @@ function Register() {
           </p>
         )}
         <button
-          className="min-h-12 w-full bg-[#526553] px-7 text-sm font-medium text-white hover:bg-[#3f5040] disabled:cursor-wait disabled:opacity-70"
+          className="app-primary-button w-full px-7 disabled:cursor-wait"
           disabled={isLoading}
           type="submit"
         >

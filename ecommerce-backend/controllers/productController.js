@@ -16,6 +16,41 @@ const productFields = [
 ];
 const MAX_BULK_PRODUCTS = 100;
 
+const normalizeMultipartProductData = (body) => {
+  if (!body || typeof body !== "object") {
+    return body;
+  }
+
+  const normalized = { ...body };
+  for (const field of ["sizes", "colors", "images"]) {
+    if (typeof normalized[field] === "string") {
+      normalized[field] = normalized[field]
+        .split(/[,\n]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+  }
+  if (normalized.price !== undefined) {
+    normalized.price = Number(normalized.price);
+  }
+  if (normalized.stock !== undefined) {
+    normalized.stock = Number(normalized.stock);
+  }
+  if (normalized.isFeatured !== undefined) {
+    normalized.isFeatured =
+      normalized.isFeatured === true ||
+      String(normalized.isFeatured).toLowerCase() === "true";
+  }
+  return normalized;
+};
+
+const getUploadedImageUrls = (req) =>
+  (req.files || []).map((file) => {
+    const host = req.get("host");
+    const protocol = req.protocol;
+    return `${protocol}://${host}/uploads/${file.filename}`;
+  });
+
 const pickProductFields = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return null;
@@ -155,12 +190,22 @@ const getProductById = async (req, res, next) => {
 
 const createProduct = async (req, res, next) => {
   try {
-    const productData = pickProductFields(req.body);
+    const productData = pickProductFields(
+      normalizeMultipartProductData(req.body),
+    );
     if (!productData || Object.keys(productData).length === 0) {
       return res.status(400).json({
         success: false,
         message: "Provide valid product fields",
       });
+    }
+
+    const uploadedImages = getUploadedImageUrls(req);
+    if (uploadedImages.length > 0) {
+      const existingImages = Array.isArray(productData.images)
+        ? productData.images
+        : [];
+      productData.images = [...existingImages, ...uploadedImages];
     }
 
     const product = await Product.create(productData);
@@ -254,12 +299,19 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    const updates = pickProductFields(req.body);
+    const updates = pickProductFields(
+      normalizeMultipartProductData(req.body),
+    );
     if (!updates || Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
         message: "Provide valid product fields",
       });
+    }
+
+    const uploadedImages = getUploadedImageUrls(req);
+    if (uploadedImages.length > 0) {
+      updates.images = uploadedImages;
     }
 
     const product = await Product.findByIdAndUpdate(req.params.id, updates, {

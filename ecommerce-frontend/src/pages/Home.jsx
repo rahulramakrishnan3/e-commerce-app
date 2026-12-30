@@ -98,37 +98,33 @@ function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[#eeeee7] px-5 py-20 sm:px-8 sm:py-28 lg:py-36">
-        <div
-          aria-hidden="true"
-          className="absolute -right-36 top-1/2 -z-10 h-[430px] w-[430px] -translate-y-1/2 rounded-full bg-[#d9dfd3] sm:right-[6%] sm:h-[600px] sm:w-[600px]"
-        />
+      <section className="relative isolate overflow-hidden border-b border-parchment bg-champagne px-5 py-16 dark:border-plum-border dark:bg-plum-charcoal sm:px-8 sm:py-20 lg:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="max-w-2xl">
-            <p className="mb-5 text-xs uppercase tracking-[0.24em] text-[#526553]">
-              Thoughtful layers for everyday living
+            <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-zari">
+              Handloom stories · New festive edit
             </p>
-            <h1 className="font-serif text-5xl font-medium leading-[1.06] tracking-[-0.035em] text-[#292b25] sm:text-6xl lg:text-7xl">
-              Everyday warmth, thoughtfully knit.
+            <h1 className="font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-espresso dark:text-warm-pearl sm:text-6xl lg:text-7xl">
+              Occasion-wear,<br />woven for memory.
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-[#66645b] sm:text-lg">
-              Considered essentials and soft layers, made to feel like they
-              belong in your everyday.
+            <p className="mt-6 max-w-lg text-base leading-7 text-taupe dark:text-ash-gold sm:text-lg">
+              Pure silks, hand-embroidered Zari, and made-to-measure finishes
+              for celebrations that deserve a considered heirloom.
             </p>
             <Link
-              className="mt-9 inline-flex min-h-12 items-center justify-center bg-[#526553] px-7 text-sm font-medium text-white transition-colors hover:bg-[#3f5040] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#526553]"
+              className="app-primary-button mt-9 inline-flex items-center justify-center px-7"
               to="/shop"
             >
-              Explore the collection
+              Explore the Collection
             </Link>
           </div>
           <div
             aria-hidden="true"
-            className="hidden aspect-[4/3] items-center justify-center bg-gradient-to-br from-[#d8d6c9] via-[#dce1d7] to-[#aeb9a8] lg:flex"
+            className="hidden aspect-[4/5] items-center justify-center border border-parchment bg-ivory lg:flex dark:border-plum-border dark:bg-velvet"
           >
-            <div className="flex h-[68%] w-[55%] items-center justify-center border border-white/60 bg-[#f7f5ed]/70 text-center">
-              <span className="max-w-40 font-serif text-4xl leading-tight text-[#526553]">
-                Made for slower days
+            <div className="flex h-[72%] w-[58%] items-center justify-center border border-zari/40 text-center">
+              <span className="max-w-40 font-serif text-4xl leading-tight text-burgundy dark:text-brushed-gold">
+                Handloom Zari
               </span>
             </div>
           </div>

@@ -28,7 +28,7 @@ function Cart() {
           Take a look at the collection and find a piece to make your own.
         </p>
         <Link
-          className="mt-8 inline-flex min-h-12 items-center bg-[#526553] px-7 text-sm font-medium text-white hover:bg-[#3f5040]"
+          className="app-primary-button mt-8 inline-flex items-center px-7"
           to="/shop"
         >
           Explore the collection
@@ -155,7 +155,7 @@ function Cart() {
           })}
         </div>
 
-        <aside className="h-fit bg-[#f2f1eb] p-6">
+        <aside className="h-fit border border-parchment bg-champagne p-6 dark:border-plum-border dark:bg-plum-charcoal">
           <h2 className="font-serif text-2xl text-[#292b25]">Order summary</h2>
           <div className="mt-6 flex justify-between text-sm text-[#625f57]">
             <span>Subtotal</span>
@@ -171,14 +171,14 @@ function Cart() {
           </div>
           {isAuthenticated ? (
             <Link
-              className="mt-6 flex min-h-12 items-center justify-center bg-[#526553] px-5 text-sm font-medium text-white hover:bg-[#3f5040]"
+              className="app-primary-button mt-6 flex items-center justify-center px-5"
               to="/checkout"
             >
               Continue to checkout
             </Link>
           ) : (
             <Link
-              className="mt-6 flex min-h-12 items-center justify-center bg-[#526553] px-5 text-sm font-medium text-white hover:bg-[#3f5040]"
+              className="app-primary-button mt-6 flex items-center justify-center px-5"
               state={{ from: { pathname: '/checkout' } }}
               to="/login"
             >

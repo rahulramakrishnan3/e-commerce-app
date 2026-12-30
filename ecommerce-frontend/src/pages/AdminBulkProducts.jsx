@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { FiPlus, FiTrash2 } from 'react-icons/fi'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import { createProducts } from '../redux/thunks/productThunks.js'
+import { createProduct } from '../redux/thunks/productThunks.js'
 import { getErrorMessage } from '../utils/getErrorMessage.js'
 
 const maximumProducts = 100
@@ -16,7 +16,7 @@ const createEmptyProduct = (id) => ({
   stock: '0',
   sizes: '',
   colors: '',
-  images: '',
+  images: [],
   isFeatured: false,
 })
 
@@ -141,17 +141,22 @@ function ProductFields({ product, index, onChange, onRemove, canRemove }) {
           />
         </label>
         <label className={`${labelClass} sm:col-span-2`}>
-          Image URLs
-          <textarea
-            className="mt-2 w-full border border-[#d9d6cd] bg-white px-3 py-3 text-sm outline-none focus:border-[#526553]"
-            onChange={(event) => onChange('images', event.target.value)}
-            placeholder="https://example.com/product-front.jpg"
-            rows={2}
-            value={product.images}
+          Product images
+          <input
+            accept="image/*"
+            className="mt-2 w-full border border-[#d9d6cd] bg-white px-3 py-2 text-sm outline-none focus:border-[#526553]"
+            multiple
+            onChange={(event) =>
+              onChange(
+                'images',
+                Array.from(event.target.files || []).slice(0, 10),
+              )
+            }
+            type="file"
           />
           <span className="mt-1 block font-normal text-[#858176]">
-            Separate multiple sizes, colors, or image URLs with commas or new
-            lines.
+            Choose up to 10 images per product. Images must be 5 MB or smaller.
+            Separate sizes and colors with commas or new lines.
           </span>
         </label>
       </div>
@@ -192,20 +197,35 @@ function AdminBulkProducts() {
   const submitProducts = async (event) => {
     event.preventDefault()
     setSuccessMessage('')
-    const payload = products.map(({ id: _clientId, ...product }) => ({
-      ...product,
-      price: Number(product.price),
-      stock: Number(product.stock),
-      sizes: parseList(product.sizes),
-      colors: parseList(product.colors),
-      images: parseList(product.images),
-    }))
-    const result = await dispatch(createProducts(payload))
 
-    if (createProducts.fulfilled.match(result)) {
-      const count = result.payload.count ?? result.payload.products.length
-      setSuccessMessage(`${count} product${count === 1 ? '' : 's'} added.`)
+    let createdCount = 0
+    for (const { id: _clientId, images, ...product } of products) {
+      const payload = {
+        ...product,
+        price: Number(product.price),
+        stock: Number(product.stock),
+        sizes: parseList(product.sizes),
+        colors: parseList(product.colors),
+        images,
+      }
+      const result = await dispatch(createProduct(payload))
+
+      if (createProduct.fulfilled.match(result)) {
+        createdCount += 1
+      } else {
+        break
+      }
+    }
+
+    if (createdCount === products.length) {
+      setSuccessMessage(
+        `${createdCount} product${createdCount === 1 ? '' : 's'} added.`,
+      )
       setProducts([createEmptyProduct(nextId.current++)])
+    } else if (createdCount > 0) {
+      setSuccessMessage(
+        `${createdCount} of ${products.length} products added before the submission stopped.`,
+      )
     }
   }
 
@@ -226,9 +246,8 @@ function AdminBulkProducts() {
             Add products
           </h1>
           <p className="mt-4 max-w-2xl leading-7 text-[#66645b]">
-            Add up to {maximumProducts} catalog items in one submission. If
-            any item is invalid, the batch is rejected so you can correct it
-            before trying again.
+            Add up to {maximumProducts} catalog items with uploaded product
+            images. Submission stops at the first invalid or failed item.
           </p>
         </div>
         <p className="text-sm text-[#77746b]">
@@ -278,7 +297,7 @@ function AdminBulkProducts() {
 
         <div className="flex flex-col gap-3 border-t border-[#e9e6de] pt-5 sm:flex-row sm:justify-between">
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#526553] px-5 text-sm text-[#526553] hover:bg-[#edf1ea] disabled:cursor-not-allowed disabled:opacity-50"
+            className="app-primary-button inline-flex items-center justify-center gap-2 px-5"
             disabled={products.length >= maximumProducts || isSubmitting}
             onClick={addProduct}
             type="button"
@@ -287,7 +306,7 @@ function AdminBulkProducts() {
             Add another product
           </button>
           <button
-            className="min-h-11 bg-[#526553] px-7 text-sm font-medium text-white hover:bg-[#3f5040] disabled:cursor-wait disabled:opacity-70"
+            className="app-primary-button px-7 disabled:cursor-wait"
             disabled={isSubmitting}
             type="submit"
           >

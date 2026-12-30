@@ -1,9 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-ivory: #FCFBF7;
+  --color-champagne: #F3EFE6;
+  --color-parchment: #E2DACB;
+  --color-espresso: #1E1A18;
+  --color-taupe: #756D65;
+  --color-burgundy: #561626;
+  --color-burgundy-dark: #3F0F1B;
+  --color-zari: #B69148;
+  --color-vermilion: #B8332A;
+  --color-velvet: #120F10;
+  --color-plum-charcoal: #1E191B;
+  --color-plum-border: #33292D;
+  --color-warm-pearl: #F7F3EB;
+  --color-ash-gold: #A89F91;
+  --color-brushed-gold: #C5A059;
+  --color-brushed-gold-hover: #D4B26D;
+  --font-serif: "Cormorant Garamond", "Playfair Display", serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", sans-serif;
+}
+
 :root {
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  color: #24231f;
-  background: #faf9f6;
+  font-family: "DM Sans", "Plus Jakarta Sans", sans-serif;
+  color: #1E1A18;
+  background: #FCFBF7;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -20,6 +44,12 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: #FCFBF7;
+}
+
+.dark body {
+  color: #F7F3EB;
+  background: #120F10;
 }
 
 button,
@@ -31,7 +61,39 @@ button {
   font: inherit;
 }
 
+.app-primary-button {
+  min-height: 3rem;
+  border: 1px solid #561626;
+  border-radius: 2px;
+  background: #561626;
+  color: #FCFBF7;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease;
+}
+
+.app-primary-button:hover {
+  background: #3F0F1B;
+}
+
+.app-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dark .app-primary-button {
+  border-color: #C5A059;
+  background: #C5A059;
+  color: #120F10;
+}
+
+.dark .app-primary-button:hover {
+  background: #D4B26D;
+}
+
 ::selection {
-  color: #fff;
-  background: #526553;
+  color: #FCFBF7;
+  background: #561626;
 }
