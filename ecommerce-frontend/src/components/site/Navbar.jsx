@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router-dom'
@@ -36,43 +36,40 @@ function Navbar() {
   const cartItems = useSelector(selectCartItems)
   const subtotal = useSelector(selectCartSubtotal)
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      return undefined
+  const refreshRequestCounts = useCallback(async () => {
+    if (!isAuthenticated) return
+    try {
+      const { data } = await axiosInstance.get('/concierge/mine')
+      setNewUserRequests(data.requests.filter((request) => request.status === 'new').length)
+    } catch {
+      setNewUserRequests(0)
     }
 
-    let active = true
-    const refreshRequestCounts = async () => {
+    if (user?.role === 'admin') {
       try {
-        const { data } = await axiosInstance.get('/concierge/mine')
-        if (active) {
-          setNewUserRequests(data.requests.filter((request) => request.status === 'new').length)
-        }
+        const { data } = await axiosInstance.get('/concierge')
+        setNewAdminRequests(data.requests.filter((request) => request.status === 'new').length)
       } catch {
-        if (active) setNewUserRequests(0)
-      }
-
-      if (user?.role === 'admin') {
-        try {
-          const { data } = await axiosInstance.get('/concierge')
-          if (active) {
-            setNewAdminRequests(data.requests.filter((request) => request.status === 'new').length)
-          }
-        } catch {
-          if (active) setNewAdminRequests(0)
-        }
+        setNewAdminRequests(0)
       }
     }
+  }, [isAuthenticated, user?.role])
 
-    refreshRequestCounts()
-    const interval = window.setInterval(refreshRequestCounts, 10000)
+  useEffect(() => {
+    if (!isAuthenticated) return undefined
+    const timeout = window.setTimeout(refreshRequestCounts, 0)
     window.addEventListener('concierge-requests-updated', refreshRequestCounts)
     return () => {
-      active = false
-      window.clearInterval(interval)
+      window.clearTimeout(timeout)
       window.removeEventListener('concierge-requests-updated', refreshRequestCounts)
     }
-  }, [isAuthenticated, user?.id, user?.role])
+  }, [isAuthenticated, refreshRequestCounts, user?.id])
+
+  useEffect(() => {
+    if (!profileOpen) return undefined
+    const timeout = window.setTimeout(refreshRequestCounts, 0)
+    return () => window.clearTimeout(timeout)
+  }, [profileOpen, refreshRequestCounts])
 
   useEffect(() => {
     if (!profileOpen) {
