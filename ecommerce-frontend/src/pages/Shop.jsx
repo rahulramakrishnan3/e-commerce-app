@@ -30,6 +30,7 @@ function Shop() {
     sort: 'createdAt:desc',
   })
   const [filterError, setFilterError] = useState('')
+  const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filterFormRef = useRef(null)
 
   useEffect(() => {
@@ -86,83 +87,90 @@ function Shop() {
       </div>
 
       <form
-        className="sticky top-0 z-20 mb-9 grid gap-4 border-y border-parchment bg-ivory py-5 dark:border-plum-border dark:bg-velvet sm:grid-cols-2 lg:grid-cols-6"
+        className="mb-9 border-y border-parchment py-4 dark:border-plum-border"
         onSubmit={submitFilters}
         ref={filterFormRef}
       >
-        <label className="text-xs font-medium text-[#625f57]">
-          Search
-          <input
-            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
-            defaultValue={filters.search}
-            name="search"
-            placeholder="Try cardigan or cotton"
-            type="search"
-          />
-        </label>
-        <label className="text-xs font-medium text-[#625f57]">
-          Category
-          <input
-            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
-            defaultValue={filters.category}
-            name="category"
-            placeholder="e.g. Knitwear"
-            type="text"
-          />
-        </label>
-        <label className="text-xs font-medium text-[#625f57]">
-          Minimum price
-          <input
-            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
-            defaultValue={filters.minPrice}
-            min="0"
-            name="minPrice"
-            type="number"
-          />
-        </label>
-        <label className="text-xs font-medium text-[#625f57]">
-          Maximum price
-          <input
-            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
-            defaultValue={filters.maxPrice}
-            min="0"
-            name="maxPrice"
-            type="number"
-          />
-        </label>
-        <label className="text-xs font-medium text-[#625f57]" htmlFor="shop-sort">
-          Sort
-          <select
-            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
-            defaultValue={filters.sort}
-            id="shop-sort"
-            name="sort"
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,2fr)_minmax(180px,1.2fr)_auto_auto_auto]">
+          <label className="text-xs font-medium text-[#625f57]">
+            Search
+            <input
+              className="mt-1 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+              defaultValue={filters.search}
+              name="search"
+              placeholder="Try cardigan or cotton"
+              type="search"
+            />
+          </label>
+          <label className="text-xs font-medium text-[#625f57]" htmlFor="shop-sort">
+            Sort
+            <select
+              className="mt-1 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+              defaultValue={filters.sort}
+              id="shop-sort"
+              name="sort"
+            >
+              <option value="createdAt:desc">Newest</option>
+              <option value="price:asc">Price: low to high</option>
+              <option value="price:desc">Price: high to low</option>
+              <option value="name:asc">Name: A to Z</option>
+            </select>
+          </label>
+          <button
+            aria-expanded={filtersExpanded}
+            className="app-primary-button self-end px-4"
+            onClick={() => setFiltersExpanded((expanded) => !expanded)}
+            type="button"
           >
-            <option value="createdAt:desc">Newest</option>
-            <option value="price:asc">Price: low to high</option>
-            <option value="price:desc">Price: high to low</option>
-            <option value="name:asc">Name: A to Z</option>
-          </select>
-        </label>
-        <div className="flex flex-col justify-end gap-2">
-          <span className="text-xs font-medium text-transparent" aria-hidden="true">
-            Actions
-          </span>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-            <button
-              className="app-primary-button min-h-11 px-5"
-              type="submit"
-            >
-              Apply
-            </button>
-            <button
-              className="app-primary-button min-h-11 px-5"
-              onClick={clearFilters}
-              type="button"
-            >
-              Clear
-            </button>
-          </div>
+            {filtersExpanded ? 'Fewer filters' : 'More filters'}
+          </button>
+          <button
+            className="app-primary-button self-end px-4"
+            type="submit"
+          >
+            Apply
+          </button>
+          <button
+            className="app-primary-button self-end px-4"
+            onClick={clearFilters}
+            type="button"
+          >
+            Clear
+          </button>
+        </div>
+        <div
+          className={`${filtersExpanded ? 'mt-4 grid gap-3 border-t border-parchment pt-4 dark:border-plum-border sm:grid-cols-2 lg:grid-cols-3' : 'hidden'}`}
+        >
+            <label className="text-xs font-medium text-[#625f57]">
+              Category
+              <input
+                className="mt-1 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+                defaultValue={filters.category}
+                name="category"
+                placeholder="e.g. Knitwear"
+                type="text"
+              />
+            </label>
+            <label className="text-xs font-medium text-[#625f57]">
+              Minimum price
+              <input
+                className="mt-1 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+                defaultValue={filters.minPrice}
+                min="0"
+                name="minPrice"
+                type="number"
+              />
+            </label>
+            <label className="text-xs font-medium text-[#625f57]">
+              Maximum price
+              <input
+                className="mt-1 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+                defaultValue={filters.maxPrice}
+                min="0"
+                name="maxPrice"
+                type="number"
+              />
+            </label>
         </div>
       </form>
 
