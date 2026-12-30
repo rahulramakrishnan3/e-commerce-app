@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { AUTH_TOKEN_KEY } from '../../api/axiosInstance.js'
+import { resetCart } from './cartSlice.js'
 import {
   loadCurrentUser,
   loginUser,
@@ -87,6 +88,7 @@ export const { clearAuthError, sessionCleared } = authSlice.actions
 export const logoutUser = () => (dispatch) => {
   window.localStorage.removeItem(AUTH_TOKEN_KEY)
   dispatch(sessionCleared())
+  dispatch(resetCart())
 }
 export const selectCurrentUser = (state) => state.auth.user
 export const selectAuthToken = (state) => state.auth.token

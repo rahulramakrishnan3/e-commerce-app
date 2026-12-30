@@ -28,6 +28,18 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    cart: [
+      {
+        product: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Product",
+          required: true,
+        },
+        quantity: { type: Number, min: 1, required: true },
+        size: { type: String, default: "" },
+        color: { type: String, default: "" },
+      },
+    ],
   },
   { timestamps: true },
 );

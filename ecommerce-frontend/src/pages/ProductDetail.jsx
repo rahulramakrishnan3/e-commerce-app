@@ -17,7 +17,6 @@ function ProductDetailContent({ productId }) {
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [added, setAdded] = useState(false)
 
   useEffect(() => {
     dispatch(fetchProductById(productId))
@@ -60,6 +59,7 @@ function ProductDetailContent({ productId }) {
     .filter((item) => item.productId === product._id)
     .reduce((total, item) => total + item.quantity, 0)
   const remainingStock = Math.max(0, product.stock - quantityInCart)
+  const isInBag = quantityInCart > 0
   const updateQuantity = (delta) => {
     setQuantity((current) =>
       Math.min(remainingStock, Math.max(1, current + delta)),
@@ -68,7 +68,6 @@ function ProductDetailContent({ productId }) {
 
   const handleAddToBag = () => {
     dispatch(addItem({ product, quantity, size, color }))
-    setAdded(true)
   }
 
   return (
@@ -119,7 +118,6 @@ function ProductDetailContent({ productId }) {
               onChange={(event) => setSelectedSize(event.target.value)}
               value={size}
             >
-              <option value="Custom Measurements">Custom Measurements</option>
               {product.sizes.map((option) => (
                 <option key={option} value={option}>
                   {option}
@@ -177,20 +175,20 @@ function ProductDetailContent({ productId }) {
         </div>
 
         <div className="mt-8 grid max-w-sm gap-3 sm:grid-cols-2">
-          <button
-            className="app-primary-button px-5"
-            disabled={remainingStock < 1}
-            onClick={handleAddToBag}
-            type="button"
-          >
-            {remainingStock < 1 ? 'Unavailable' : 'Add to Bag'}
-          </button>
-          <button
-            className="app-primary-button px-5"
-            type="button"
-          >
-            Custom Fit / Concierge
-          </button>
+          {isInBag ? (
+            <Link className="app-primary-button flex items-center justify-center px-5 text-center" to="/cart">
+              Go to Bag
+            </Link>
+          ) : (
+            <button
+              className="app-primary-button px-5"
+              disabled={remainingStock < 1}
+              onClick={handleAddToBag}
+              type="button"
+            >
+              {remainingStock < 1 ? 'Unavailable' : 'Add to Bag'}
+            </button>
+          )}
         </div>
         <div className="mt-8 max-w-sm border-y border-parchment">
           <details className="border-b border-parchment py-4">
@@ -202,30 +200,22 @@ function ProductDetailContent({ productId }) {
             <p className="mt-3 text-sm leading-6 text-taupe">Complimentary insured delivery. Custom blouse stitching may require 3–4 weeks.</p>
           </details>
         </div>
-        {added && (
-          <p aria-live="polite" className="mt-4 text-sm text-[#526553]">
-            Added to your bag.{' '}
-            <Link className="underline underline-offset-4" to="/cart">
-              View bag
-            </Link>
-          </p>
-        )}
       </div>
-      <div className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-2 gap-2 border-t border-parchment bg-ivory p-3 sm:hidden">
-        <button
-          className="app-primary-button"
-          disabled={remainingStock < 1}
-          onClick={handleAddToBag}
-          type="button"
-        >
-          Add to Bag
-        </button>
-        <button
-          className="app-primary-button"
-          type="button"
-        >
-          Custom Fit
-        </button>
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-parchment bg-ivory p-3 sm:hidden">
+        {isInBag ? (
+          <Link className="app-primary-button flex w-full items-center justify-center text-center" to="/cart">
+            Go to Bag
+          </Link>
+        ) : (
+          <button
+            className="app-primary-button w-full"
+            disabled={remainingStock < 1}
+            onClick={handleAddToBag}
+            type="button"
+          >
+            {remainingStock < 1 ? 'Unavailable' : 'Add to Bag'}
+          </button>
+        )}
       </div>
     </section>
   )

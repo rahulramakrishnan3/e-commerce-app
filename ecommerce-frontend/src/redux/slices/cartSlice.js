@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
+import { fetchUserCart } from '../thunks/cartThunks.js'
 
-const initialState = { items: [] }
+const initialState = { items: [], hydrated: false }
 
 const cartSlice = createSlice({
   name: 'cart',
@@ -69,10 +70,24 @@ const cartSlice = createSlice({
     clearCart(state) {
       state.items = []
     },
+    resetCart(state) {
+      state.items = []
+      state.hydrated = false
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUserCart.fulfilled, (state, action) => {
+        state.items = action.payload
+        state.hydrated = true
+      })
+      .addCase(fetchUserCart.rejected, (state) => {
+        state.hydrated = true
+      })
   },
 })
 
-export const { addItem, clearCart, removeItem, setItemQuantity } =
+export const { addItem, clearCart, removeItem, resetCart, setItemQuantity } =
   cartSlice.actions
 export const selectCartItems = (state) => state.cart.items
 export const selectCartItemCount = (state) =>

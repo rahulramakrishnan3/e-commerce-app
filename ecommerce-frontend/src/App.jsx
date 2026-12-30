@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
 import { AUTH_SESSION_EXPIRED_EVENT } from './api/axiosInstance.js'
 import SiteLayout from './components/SiteLayout.jsx'
@@ -17,12 +17,19 @@ import Register from './pages/Register.jsx'
 import Shop from './pages/Shop.jsx'
 import { sessionCleared } from './redux/slices/authSlice.js'
 import { loadCurrentUser } from './redux/thunks/authThunks.js'
+import { fetchUserCart, saveUserCart } from './redux/thunks/cartThunks.js'
+import { resetCart } from './redux/slices/cartSlice.js'
 
 function App() {
   const dispatch = useDispatch()
+  const userId = useSelector((state) => state.auth.user?.id)
+  const { items: cartItems, hydrated: cartHydrated } = useSelector((state) => state.cart)
 
   useEffect(() => {
-    const handleExpiredSession = () => dispatch(sessionCleared())
+    const handleExpiredSession = () => {
+      dispatch(sessionCleared())
+      dispatch(resetCart())
+    }
     window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, handleExpiredSession)
     dispatch(loadCurrentUser())
     return () =>
@@ -31,6 +38,18 @@ function App() {
         handleExpiredSession,
       )
   }, [dispatch])
+
+  useEffect(() => {
+    if (userId) dispatch(fetchUserCart())
+  }, [dispatch, userId])
+
+  useEffect(() => {
+    if (!userId || !cartHydrated) return undefined
+    const timeout = window.setTimeout(() => {
+      dispatch(saveUserCart(cartItems))
+    }, 400)
+    return () => window.clearTimeout(timeout)
+  }, [cartHydrated, cartItems, dispatch, userId])
 
   return (
     <Routes>
