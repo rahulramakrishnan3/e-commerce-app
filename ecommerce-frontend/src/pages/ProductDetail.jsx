@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FiMinus, FiPlus, FiX } from 'react-icons/fi'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
+import ImageCarousel from '../components/products/ImageCarousel.jsx'
 import { addItem, selectCartItems } from '../redux/slices/cartSlice.js'
 import axiosInstance from '../api/axiosInstance.js'
 import { clearSelectedProduct } from '../redux/slices/productSlice.js'
@@ -110,22 +111,12 @@ function ProductDetailContent({ productId }) {
 
   return (
     <section className="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-16">
-      <div className="aspect-[4/5] overflow-hidden border border-parchment bg-champagne">
-        {product.images?.[0] ? (
-          <img
-            alt={product.name}
-            className="h-full w-full object-cover"
-            src={product.images[0]}
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="flex h-full items-center justify-center bg-gradient-to-br from-[#e7e5d9] via-[#dce1d7] to-[#c9d2c4] font-serif text-4xl text-[#526553]"
-          >
-            Knit &amp; Thread
-          </div>
-        )}
-      </div>
+      <ImageCarousel
+        alt={product.name}
+        className="aspect-[4/5] border border-parchment"
+        imageClassName="object-cover"
+        images={product.images || []}
+      />
 
       <div className="flex flex-col justify-center py-4">
         <Link className="mb-8 text-sm text-[#77746b] hover:text-[#526553]" to="/shop">

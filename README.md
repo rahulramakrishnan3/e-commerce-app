@@ -11,6 +11,7 @@ A responsive MERN e-commerce application for the Knit and Thread clothing brand.
 - Shop page search by product text, category filtering, minimum and maximum price, sorting by newest, price, or name, and pagination.
 - Product cards show category, price, product image, stock or made-to-order status, and dispatch estimate.
 - Product detail pages show description, images, available size and color options, stock, quantity controls, and fabric, care, shipping, and tailoring information.
+- Product cards and detail pages include multi-image carousels with touch swiping, previous/next controls, keyboard navigation, and image position indicators.
 - Custom Fit / Concierge requests collect contact details, optional garment measurements, a preferred color, and fit notes for a selected product.
 - Signed-in customers can submit concierge requests. Requests are linked to their account, stored in MongoDB, and visible from the profile's **Custom fit requests** page. A profile badge counts requests in the **new** state and clears when admins move a request to contacted, completed, or closed. Admins also see a badge for all new requests and can review or update each status.
 - Catalog-based recommendations use categories from the user's recent orders; when there is no order history, featured in-stock products are used, with a general in-stock fallback.
