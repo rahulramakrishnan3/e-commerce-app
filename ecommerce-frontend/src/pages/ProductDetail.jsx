@@ -73,7 +73,7 @@ function ProductDetailContent({ productId }) {
 
   return (
     <section className="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-16">
-      <div className="aspect-[4/5] overflow-hidden border border-parchment bg-champagne dark:border-plum-border dark:bg-plum-charcoal">
+      <div className="aspect-[4/5] overflow-hidden border border-parchment bg-champagne">
         {product.images?.[0] ? (
           <img
             alt={product.name}
@@ -100,8 +100,8 @@ function ProductDetailContent({ productId }) {
         <h1 className="mt-3 font-serif text-4xl leading-tight text-[#292b25] sm:text-5xl">
           {product.name}
         </h1>
-        <p className="mt-5 text-xl font-semibold text-espresso dark:text-warm-pearl">{formatCurrency(product.price)}</p>
-        <p className="mt-3 text-sm text-taupe dark:text-ash-gold">
+        <p className="mt-5 text-xl font-semibold text-espresso">{formatCurrency(product.price)}</p>
+        <p className="mt-3 text-sm text-taupe">
           Pure natural silk • Hand-embroidered Zari
         </p>
         <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-vermilion">
@@ -192,14 +192,14 @@ function ProductDetailContent({ productId }) {
             Custom Fit / Concierge
           </button>
         </div>
-        <div className="mt-8 max-w-sm border-y border-parchment dark:border-plum-border">
-          <details className="border-b border-parchment py-4 dark:border-plum-border">
+        <div className="mt-8 max-w-sm border-y border-parchment">
+          <details className="border-b border-parchment py-4">
             <summary className="cursor-pointer text-sm font-semibold uppercase tracking-widest">Fabric &amp; Care</summary>
-            <p className="mt-3 text-sm leading-6 text-taupe dark:text-ash-gold">Natural silk with hand-finished Zari detailing. Dry clean only and store folded in muslin.</p>
+            <p className="mt-3 text-sm leading-6 text-taupe">Natural silk with hand-finished Zari detailing. Dry clean only and store folded in muslin.</p>
           </details>
           <details className="py-4">
             <summary className="cursor-pointer text-sm font-semibold uppercase tracking-widest">Shipping &amp; Tailoring</summary>
-            <p className="mt-3 text-sm leading-6 text-taupe dark:text-ash-gold">Complimentary insured delivery. Custom blouse stitching may require 3–4 weeks.</p>
+            <p className="mt-3 text-sm leading-6 text-taupe">Complimentary insured delivery. Custom blouse stitching may require 3–4 weeks.</p>
           </details>
         </div>
         {added && (
@@ -211,7 +211,7 @@ function ProductDetailContent({ productId }) {
           </p>
         )}
       </div>
-      <div className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-2 gap-2 border-t border-parchment bg-ivory p-3 dark:border-plum-border dark:bg-velvet sm:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-2 gap-2 border-t border-parchment bg-ivory p-3 sm:hidden">
         <button
           className="app-primary-button"
           disabled={remainingStock < 1}

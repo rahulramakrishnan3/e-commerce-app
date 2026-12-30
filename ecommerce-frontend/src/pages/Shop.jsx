@@ -87,7 +87,7 @@ function Shop() {
       </div>
 
       <form
-        className="mb-9 border-y border-parchment py-4 dark:border-plum-border"
+        className="mb-9 border-y border-parchment py-4"
         onSubmit={submitFilters}
         ref={filterFormRef}
       >
@@ -139,7 +139,7 @@ function Shop() {
           </button>
         </div>
         <div
-          className={`${filtersExpanded ? 'mt-4 grid gap-3 border-t border-parchment pt-4 dark:border-plum-border sm:grid-cols-2 lg:grid-cols-3' : 'hidden'}`}
+          className={`${filtersExpanded ? 'mt-4 grid gap-3 border-t border-parchment pt-4 sm:grid-cols-2 lg:grid-cols-3' : 'hidden'}`}
         >
             <label className="text-xs font-medium text-[#625f57]">
               Category

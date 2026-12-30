@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { FiChevronDown, FiMenu, FiMoon, FiSearch, FiShoppingBag, FiSun, FiX } from 'react-icons/fi'
+import { FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router-dom'
 import {
   logoutUser,
@@ -26,23 +26,12 @@ function Navbar() {
   const [bagOpen, setBagOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileMenuRef = useRef(null)
-  const [darkMode, setDarkMode] = useState(() => {
-    const savedMode = window.localStorage.getItem('evening-couture')
-    if (savedMode) {
-      return savedMode === 'dark'
-    }
-    return document.documentElement.classList.contains('dark')
-  })
   const dispatch = useDispatch()
   const isAuthenticated = useSelector(selectIsAuthenticated)
   const user = useSelector(selectCurrentUser)
   const cartItemCount = useSelector(selectCartItemCount)
   const cartItems = useSelector(selectCartItems)
   const subtotal = useSelector(selectCartSubtotal)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode)
-  }, [darkMode])
 
   useEffect(() => {
     if (!profileOpen) {
@@ -59,16 +48,9 @@ function Navbar() {
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
   }, [profileOpen])
 
-  const toggleTheme = () => {
-    const nextMode = !darkMode
-    document.documentElement.classList.toggle('dark', nextMode)
-    window.localStorage.setItem('evening-couture', nextMode ? 'dark' : 'light')
-    setDarkMode(nextMode)
-  }
-
   const linkClass = ({ isActive }) =>
-    `text-xs font-semibold uppercase tracking-widest transition-colors hover:text-burgundy dark:hover:text-brushed-gold ${
-      isActive ? 'border-b border-zari pb-2 text-burgundy dark:text-brushed-gold' : 'text-taupe dark:text-ash-gold'
+    `text-xs font-semibold uppercase tracking-widest transition-colors hover:text-burgundy ${
+      isActive ? 'border-b border-zari pb-2 text-burgundy' : 'text-taupe'
     }`
 
   const signOut = () => {
@@ -79,13 +61,13 @@ function Navbar() {
 
   return (
     <>
-      <div className="bg-burgundy px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-ivory dark:bg-brushed-gold dark:text-velvet">
+      <div className="bg-burgundy px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-ivory">
         Complimentary insured delivery across India
       </div>
-      <header className="relative z-10 border-b border-parchment bg-ivory dark:border-plum-border dark:bg-velvet">
+      <header className="relative z-10 border-b border-parchment bg-ivory">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
           <Link
-            className="font-serif text-xl font-semibold tracking-[0.03em] text-espresso dark:text-warm-pearl sm:text-2xl"
+            className="font-serif text-xl font-semibold tracking-[0.03em] text-espresso sm:text-2xl"
             to="/"
             onClick={() => setMenuOpen(false)}
           >
@@ -105,7 +87,7 @@ function Navbar() {
               <div className="relative" ref={profileMenuRef}>
                 <button
                   aria-expanded={profileOpen}
-                  className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-taupe hover:text-burgundy dark:text-ash-gold dark:hover:text-brushed-gold"
+                  className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-taupe hover:text-burgundy"
                   onClick={() => setProfileOpen((isOpen) => !isOpen)}
                   type="button"
                 >
@@ -113,10 +95,10 @@ function Navbar() {
                   <FiChevronDown aria-hidden="true" size={14} />
                 </button>
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-3 w-52 border border-parchment bg-ivory p-2 text-left dark:border-plum-border dark:bg-velvet">
+                  <div className="absolute right-0 top-full mt-3 w-52 border border-parchment bg-ivory p-2 text-left">
                     {user.role === 'admin' && (
                       <NavLink
-                        className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-burgundy hover:bg-champagne dark:text-brushed-gold dark:hover:bg-plum-charcoal"
+                        className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-burgundy hover:bg-champagne"
                         onClick={() => setProfileOpen(false)}
                         to="/admin/products/bulk"
                       >
@@ -124,14 +106,14 @@ function Navbar() {
                       </NavLink>
                     )}
                     <NavLink
-                      className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne dark:text-ash-gold dark:hover:bg-plum-charcoal"
+                      className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne"
                       onClick={() => setProfileOpen(false)}
                       to="/orders"
                     >
                       My orders
                     </NavLink>
                     <button
-                      className="block w-full px-3 py-3 text-left text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne dark:text-ash-gold dark:hover:bg-plum-charcoal"
+                      className="block w-full px-3 py-3 text-left text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne"
                       onClick={signOut}
                       type="button"
                     >
@@ -147,31 +129,23 @@ function Navbar() {
             )}
             <Link
               aria-label="Search collection"
-              className="rounded-sm p-2 text-espresso hover:text-burgundy dark:text-warm-pearl dark:hover:text-brushed-gold"
+              className="rounded-sm p-2 text-espresso hover:text-burgundy"
               to="/shop"
             >
               <FiSearch aria-hidden="true" size={18} />
             </Link>
             <button
               aria-label="Open shopping bag"
-              className="relative rounded-sm p-2 text-espresso transition-colors hover:text-burgundy dark:text-warm-pearl dark:hover:text-brushed-gold"
+              className="relative rounded-sm p-2 text-espresso transition-colors hover:text-burgundy"
               onClick={() => setBagOpen(true)}
               type="button"
             >
               <FiShoppingBag aria-hidden="true" size={20} />
               {cartItemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center border border-zari bg-burgundy px-1 text-[10px] text-ivory dark:bg-brushed-gold dark:text-velvet">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center border border-zari bg-burgundy px-1 text-[10px] text-ivory">
                   {cartItemCount}
                 </span>
               )}
-            </button>
-            <button
-              aria-label={darkMode ? 'Use daytime storefront' : 'Use evening couture mode'}
-              className="rounded-sm p-2 text-taupe hover:text-burgundy dark:text-ash-gold dark:hover:text-brushed-gold"
-              onClick={toggleTheme}
-              type="button"
-            >
-              {darkMode ? <FiSun size={18} /> : <FiMoon size={18} />}
             </button>
           </div>
 
@@ -208,7 +182,7 @@ function Navbar() {
             {isAuthenticated ? (
               <>
                 <NavLink
-                  className="rounded px-3 py-3 text-sm font-semibold text-espresso dark:text-warm-pearl"
+                  className="rounded px-3 py-3 text-sm font-semibold text-espresso"
                   onClick={() => setMenuOpen(false)}
                   to="/orders"
                 >
@@ -216,7 +190,7 @@ function Navbar() {
                 </NavLink>
                 {user.role === 'admin' && (
                   <NavLink
-                    className="rounded px-3 py-3 text-sm text-burgundy dark:text-brushed-gold"
+                    className="rounded px-3 py-3 text-sm text-burgundy"
                     onClick={() => setMenuOpen(false)}
                     to="/admin/products/bulk"
                   >
@@ -241,7 +215,7 @@ function Navbar() {
               </NavLink>
             )}
             <button
-              className="rounded-sm px-3 py-3 text-left text-xs font-semibold uppercase tracking-widest text-taupe dark:text-ash-gold"
+              className="rounded-sm px-3 py-3 text-left text-xs font-semibold uppercase tracking-widest text-taupe"
               onClick={() => {
                 setMenuOpen(false)
                 setBagOpen(true)
@@ -250,13 +224,6 @@ function Navbar() {
             >
               Shopping bag ({cartItemCount})
             </button>
-            <button
-              className="rounded-sm px-3 py-3 text-left text-xs font-semibold uppercase tracking-widest text-taupe dark:text-ash-gold"
-              onClick={toggleTheme}
-              type="button"
-            >
-              {darkMode ? 'Daytime storefront' : 'Evening couture'}
-            </button>
           </nav>
         )}
       </header>
@@ -264,12 +231,12 @@ function Navbar() {
         <div className="fixed inset-0 z-50">
           <button
             aria-label="Close shopping bag"
-            className="absolute inset-0 bg-velvet/40"
+            className="absolute inset-0 bg-espresso/40"
             onClick={() => setBagOpen(false)}
             type="button"
           />
-          <aside className="absolute right-0 top-0 h-full w-full max-w-md border-l border-parchment bg-ivory p-6 text-espresso dark:border-plum-border dark:bg-velvet dark:text-warm-pearl">
-            <div className="flex items-center justify-between border-b border-parchment pb-5 dark:border-plum-border">
+          <aside className="absolute right-0 top-0 h-full w-full max-w-md border-l border-parchment bg-ivory p-6 text-espresso">
+            <div className="flex items-center justify-between border-b border-parchment pb-5">
               <h2 className="font-serif text-3xl">Your bag</h2>
               <button
                 aria-label="Close shopping bag"
@@ -282,12 +249,12 @@ function Navbar() {
             </div>
             <div className="mt-5 max-h-[calc(100%-220px)] overflow-y-auto">
               {cartItems.length === 0 ? (
-                <p className="py-12 text-sm text-taupe dark:text-ash-gold">Your bag is empty.</p>
+                <p className="py-12 text-sm text-taupe">Your bag is empty.</p>
               ) : (
                 cartItems.map((item) => (
-                  <article key={item.lineId} className="flex gap-4 border-b border-parchment py-4 dark:border-plum-border">
+                  <article key={item.lineId} className="flex gap-4 border-b border-parchment py-4">
                     <Link
-                      className="h-28 w-24 shrink-0 border border-parchment bg-champagne dark:border-plum-border"
+                      className="h-28 w-24 shrink-0 border border-parchment bg-champagne"
                       onClick={() => setBagOpen(false)}
                       to={`/products/${item.productId}`}
                     >
@@ -297,7 +264,7 @@ function Navbar() {
                     </Link>
                     <div className="min-w-0 flex-1">
                       <p className="font-serif text-lg">{item.product.name}</p>
-                      <p className="mt-1 text-xs text-taupe dark:text-ash-gold">
+                      <p className="mt-1 text-xs text-taupe">
                         {[item.size, item.color].filter(Boolean).join(' · ') || 'Standard selection'}
                       </p>
                       <p className="mt-2 text-xs text-vermilion">Custom stitching on request</p>
@@ -316,8 +283,8 @@ function Navbar() {
               )}
             </div>
             {cartItems.length > 0 && (
-              <div className="absolute bottom-0 left-0 right-0 border-t border-parchment bg-ivory p-6 dark:border-plum-border dark:bg-velvet">
-                <p className="mb-2 text-xs text-taupe dark:text-ash-gold">Complimentary insured shipping</p>
+              <div className="absolute bottom-0 left-0 right-0 border-t border-parchment bg-ivory p-6">
+                <p className="mb-2 text-xs text-taupe">Complimentary insured shipping</p>
                 <div className="flex justify-between font-serif text-xl">
                   <span>Subtotal</span>
                   <span>{formatCurrency(subtotal)}</span>

@@ -11,7 +11,7 @@ function ProductCard({ product }) {
     <article className="group">
       <Link
         aria-label={`View ${product.name}`}
-        className="relative block aspect-[4/5] overflow-hidden border border-parchment bg-champagne dark:border-plum-border dark:bg-plum-charcoal"
+        className="relative block aspect-[4/5] overflow-hidden border border-parchment bg-champagne"
         to={`/products/${product._id}`}
       >
         {image ? (
@@ -24,13 +24,13 @@ function ProductCard({ product }) {
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-full items-center justify-center bg-champagne px-8 text-center font-serif text-3xl text-taupe dark:bg-plum-charcoal dark:text-ash-gold"
+            className="flex h-full items-center justify-center bg-champagne px-8 text-center font-serif text-3xl text-taupe"
           >
             Knit &amp; Thread
           </div>
         )}
         {product.stock === 0 && (
-          <span className="absolute left-3 top-3 border border-vermilion bg-ivory px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-vermilion dark:bg-velvet">
+          <span className="absolute left-3 top-3 border border-vermilion bg-ivory px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-vermilion">
             Made to order
           </span>
         )}
@@ -41,19 +41,19 @@ function ProductCard({ product }) {
             {product.category}
           </p>
           <Link
-            className="mt-1 inline-block font-serif text-lg font-semibold leading-tight text-espresso hover:text-burgundy dark:text-warm-pearl dark:hover:text-brushed-gold"
+            className="mt-1 inline-block font-serif text-lg font-semibold leading-tight text-espresso hover:text-burgundy"
             to={`/products/${product._id}`}
           >
             {product.name}
           </Link>
-          <p className="mt-2 text-xs leading-5 text-taupe dark:text-ash-gold">
+          <p className="mt-2 text-xs leading-5 text-taupe">
             Pure natural silk • Artisan crafted
           </p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-vermilion">
             {dispatchTimeline}
           </p>
         </div>
-        <p className="shrink-0 pt-5 text-sm font-semibold text-espresso dark:text-warm-pearl">
+        <p className="shrink-0 pt-5 text-sm font-semibold text-espresso">
           {formatCurrency(product.price)}
         </p>
       </div>

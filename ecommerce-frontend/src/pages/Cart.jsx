@@ -155,7 +155,7 @@ function Cart() {
           })}
         </div>
 
-        <aside className="h-fit border border-parchment bg-champagne p-6 dark:border-plum-border dark:bg-plum-charcoal">
+        <aside className="h-fit border border-parchment bg-champagne p-6">
           <h2 className="font-serif text-2xl text-[#292b25]">Order summary</h2>
           <div className="mt-6 flex justify-between text-sm text-[#625f57]">
             <span>Subtotal</span>

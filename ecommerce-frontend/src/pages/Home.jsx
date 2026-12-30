@@ -98,16 +98,16 @@ function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-parchment bg-champagne px-5 py-16 dark:border-plum-border dark:bg-plum-charcoal sm:px-8 sm:py-20 lg:py-24">
+      <section className="relative isolate overflow-hidden border-b border-parchment bg-champagne px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="max-w-2xl">
             <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-zari">
               Handloom stories · New festive edit
             </p>
-            <h1 className="font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-espresso dark:text-warm-pearl sm:text-6xl lg:text-7xl">
+            <h1 className="font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-espresso sm:text-6xl lg:text-7xl">
               Occasion-wear,<br />woven for memory.
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-taupe dark:text-ash-gold sm:text-lg">
+            <p className="mt-6 max-w-lg text-base leading-7 text-taupe sm:text-lg">
               Pure silks, hand-embroidered Zari, and made-to-measure finishes
               for celebrations that deserve a considered heirloom.
             </p>
@@ -120,10 +120,10 @@ function Home() {
           </div>
           <div
             aria-hidden="true"
-            className="hidden aspect-[4/5] items-center justify-center border border-parchment bg-ivory lg:flex dark:border-plum-border dark:bg-velvet"
+            className="hidden aspect-[4/5] items-center justify-center border border-parchment bg-ivory lg:flex"
           >
             <div className="flex h-[72%] w-[58%] items-center justify-center border border-zari/40 text-center">
-              <span className="max-w-40 font-serif text-4xl leading-tight text-burgundy dark:text-brushed-gold">
+              <span className="max-w-40 font-serif text-4xl leading-tight text-burgundy">
                 Handloom Zari
               </span>
             </div>
