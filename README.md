@@ -1,441 +1,174 @@
-# MERN E-Commerce Platform - Implementation Report
+# Knit and Thread E-Commerce
 
-**Prepared:** 2026-11-25  
-**Source requirement:** `prompt.md`  
-**Status:** Steps 1-8 implemented; Step 9 is awaiting approval.
+A responsive MERN e-commerce application for the Knit and Thread clothing brand. The project includes a React and Vite storefront, an Express API, MongoDB persistence, Redux Toolkit state, JWT authentication, shopping carts, checkout, order tracking, admin product tools, and catalog-based recommendations.
 
-## 1. Requirements Summary
+## Features
 
-Build a complete MERN e-commerce application with:
+### Storefront and product discovery
 
-- React + Vite frontend
-- Express + MongoDB backend
-- JWT authentication and bcrypt password encryption
-- Role-based access control for user and admin operations
-- CRUD APIs for users, products, and orders
-- Product search, filtering, and sorting
-- RapidMiner-based recommendation integration
-- Redux Toolkit state for authentication and cart
-- Axios API integration with loading, error, and token handling
-- Protected React routes and login/logout flow
-- Contact form validation
-- Responsive UI
-- Environment configuration and deployment readiness
+- Responsive storefront with shared navigation, footer, shopping bag drawer, and mobile navigation.
+- Home page collection and featured products, with a signed-in **Picked for you** section.
+- Shop page search by product text, category filtering, minimum and maximum price, sorting by newest, price, or name, and pagination.
+- Product cards show category, price, product image, stock or made-to-order status, and dispatch estimate.
+- Product detail pages show description, images, available size and color options, stock, quantity controls, and fabric, care, shipping, and tailoring information.
+- Custom Fit / Concierge is currently disabled.
+- Catalog-based recommendations use categories from the user's recent orders; when there is no order history, featured in-stock products are used, with a general in-stock fallback.
 
-The required backend structure includes `index.js`, `config`, `models`, `controllers`, `routes`, and `middleware`. The frontend structure includes `api`, Redux store/slices/thunks, components, and pages.
+### Accounts and access control
 
-## 2. Initial Baseline
+- User registration and login with password hashing and JWT authentication.
+- Session restoration after reload and sign out.
+- Protected checkout, order history, and order detail routes.
+- Admin-only product management and order status updates.
+- The backend also exposes protected profile read/update/delete and admin user list/update/delete operations.
 
-The following describes the repository when this report was first prepared.
+### Shopping bag and checkout
 
-### Backend
+- Add product variants to the bag with size, color, and quantity.
+- Change quantities or remove items from the cart and see the subtotal.
+- Inventory is checked when saving the account cart and again when an order is placed.
+- Signed-in users' carts are stored on their MongoDB account and restored when they log in on another session or device.
+- Guest cart items live in memory and merge into the account cart at login. Guest carts do not survive a browser refresh.
+- Checkout collects a shipping address and supports cash on delivery.
+- Successful checkout creates an order and reserves stock. Admin cancellation restores the reserved stock.
+- Order history and order detail show status, items, totals, and shipping information.
 
-- Dependencies for Express, Mongoose, CORS, dotenv, bcryptjs, and JSON Web Tokens are installed.
-- `server.js` starts an Express server on `PORT` or port 5000.
-- A basic status endpoint was present.
-- MongoDB connection setup, application models, controllers, routes, and authorization logic were missing.
-- Backend environment templates were missing.
+### Admin tools
 
-### Frontend
+- Admins can create product entries with name, description, category, price, stock, sizes, colors, images, and featured status.
+- The admin product form supports multiple product entries in one workflow, up to 100 products.
+- Product image upload supports up to 10 images per product, each 5 MB or smaller, through Cloudinary configuration.
+- Product update and delete API routes are available to admins.
+- Admin order status transitions are validated: pending to confirmed or cancelled, confirmed to shipped or cancelled, shipped to delivered.
 
-- React, Vite, React Router, Axios, Redux Toolkit, React Redux, and React Icons are installed.
-- `App.jsx` and `main.jsx` remain at the starter/template level.
-- API client, Redux store/slices/thunks, reusable components, and application pages are missing.
-- Tailwind CSS or Bootstrap is not yet configured.
-- Routing, authentication UI, cart flow, and protected routes are missing.
+### Contact and informational pages
 
-### Repository
+- Contact page checks name, email, subject, and message fields in the browser.
+- Our Story page currently uses a placeholder page.
+- Contact form submission is a local validation demonstration; no message is sent or stored.
 
-- Git is initialized and the current branch is `main`.
-- `prompt.md` was untracked at report creation.
+## Technology
 
-## 2.1. Current Implementation
+- **Frontend:** React, Vite, React Router, Redux Toolkit, Axios, Tailwind CSS, React Icons
+- **Backend:** Node.js, Express, Mongoose, MongoDB, JWT, bcryptjs
+- **Optional image storage:** Cloudinary
+- **Tests:** Node.js built-in test runner
 
-- Backend startup, MongoDB connection, status endpoint, and centralized error handling are implemented.
-- User, product, and order Mongoose models are implemented.
-- JWT authentication, profile routes, and role-based access control are implemented.
-- Product CRUD/search/filter/sort and order placement/tracking/status APIs are implemented.
-- Authenticated recommendations use RapidMiner when configured and catalog-based suggestions as a fallback.
-- Frontend Tailwind setup, React Router, responsive shared layout, functional storefront pages, and Axios client are implemented.
-- Redux Toolkit auth, product, cart, and order state, API thunks, session restoration, and protected order routing are implemented.
-- Functional storefront, product detail, cart, COD checkout, order tracking/history, account forms, validated contact form, and signed-in recommendations are implemented.
-- Admins can add up to 100 products from a protected bulk-entry screen.
+## Requirements
 
-## 2.2. Confirmed Product Requirements
+- Node.js and npm
+- MongoDB local instance or MongoDB Atlas database
+- Optional Cloudinary account for product image uploads
 
-- The application will represent the clothing brand **Knit and Thread**.
-- The frontend will use **Tailwind CSS** for styling and responsive design.
-- Branding, content, navigation, and UI copy should use the Knit and Thread identity.
+## Local setup
 
-## 3. Evaluation Mapping
+Install dependencies in both application directories:
 
-| Area | Marks | Planned Deliverable |
-|---|---:|---|
-| MERN integration workflow | 4 | Frontend-to-backend API integration and environment configuration |
-| Backend CRUD and authentication | 5 | JWT, bcrypt, RBAC, user/profile, product, and order APIs |
-| React components, hooks, and API integration | 6 | Modular pages/components and stable Axios loading/error behavior |
-| Redux Toolkit state management | 3 | Auth and cart slices, store, and thunks |
-| Recommendation system | 3 | RapidMiner endpoint adapter and recommendation UI/API fallback |
-| UI/UX and responsiveness | 2 | Responsive, usable layout across breakpoints |
-| Login and protected routes | 1 | Login/logout flow and token-protected client routes |
-| GitHub and deployment | 1 | Clear commit history and deployment configuration/link |
-
-## 4. Step-by-Step Execution Plan
-
-Implementation will proceed one phase at a time. The next phase will not begin without user approval.
-
-### Step 1 - Project baseline and configuration
-
-- [x] Create backend `.env` and `.gitignore` templates.
-- [x] Refactor `server.js` into `index.js`.
-- [x] Add centralized configuration and MongoDB connection.
-- [x] Add centralized error handling and environment validation.
-- [x] Verify the backend starts with the status route configured.
-
-**Step 1 status:** Complete. Startup confirmed on port 5000; the sandbox blocked loopback HTTP verification.
-
-### Step 2 - Backend data models
-
-- [x] Create user model with hashed password and role support.
-- [x] Create product model.
-- [x] Create order model with status and item details.
-- [x] Establish required schema relationships.
-
-**Step 2 status:** Complete.
-
-### Step 3 - Authentication and authorization
-
-- [x] Implement registration and login controllers.
-- [x] Generate and verify JWT tokens.
-- [x] Add authenticated and role-based middleware.
-- [x] Implement user profile CRUD routes.
-
-**Step 3 status:** Complete.
-
-### Step 4 - Product and order APIs
-
-- [x] Implement product CRUD.
-- [x] Implement product search, filtering, and sorting.
-- [x] Implement order placement, updates, and tracking.
-- [x] Restrict administrative operations through RBAC.
-
-**Step 4 status:** Complete.
-
-### Step 5 - Recommendations
-
-- [x] Add a RapidMiner recommendation route and controller.
-- [x] Support environment-configured API credentials/URL.
-- [x] Add a safe fallback when recommendation service data is unavailable.
-
-**Step 5 status:** Complete.
-
-### Step 6 - Frontend foundation
-
-- [x] Configure Tailwind CSS and responsive styling.
-- [x] Add React Router routes.
-- [x] Create the shared Navbar, Footer, and page layout.
-- [x] Configure the Axios instance with API URL and JWT handling.
-
-**Step 6 status:** Complete. Build and lint passed; desktop and mobile navigation were checked in the browser.
-
-### Step 7 - Redux and authentication
-
-- [x] Add Redux store.
-- [x] Create auth, product, cart, and order slices.
-- [x] Create thunks for authentication, product, and order API operations.
-- [x] Implement session restoration, local logout, and protected order routes.
-
-Cart changes are synchronous Redux actions because the backend does not expose a cart API.
-
-**Step 7 status:** Complete. Frontend tests, lint, and build passed; unauthenticated order-page access redirects to sign-in.
-
-### Step 8 - Application pages and integration
-
-- [x] Build Home and searchable/filterable product listing with pagination.
-- [x] Build Product Detail with size/color selection and stock-aware add-to-bag.
-- [x] Build Cart and protected cash-on-delivery checkout.
-- [x] Build order history and tracking views.
-- [x] Build Contact form with browser validation.
-- [x] Build Login and registration forms with client/server error states.
-- [x] Integrate authenticated recommendation data.
-- [x] Add an admin-only product bulk-entry screen connected to the bulk API.
-
-Contact form validation is client-side only; this project has no message-delivery endpoint. Checkout currently supports cash on delivery only; online card payments are not connected.
-
-**Step 8 status:** Complete. Frontend tests, lint, and build passed. Browser checks covered product browsing, product detail, cart, registration validation, contact validation, price-range validation, mobile layout, and protected checkout redirect.
-**Step 9 status:** Awaiting approval.
-**Approval required before Step 9:** Yes
-
-### Step 9 - Quality and responsiveness
-
-- [ ] Add loading and error states.
-- [ ] Add route and API edge-case handling.
-- [ ] Verify responsive layouts.
-- [ ] Run frontend build and lint checks.
-- [ ] Smoke-test backend status and API flows.
-
-**Approval required before Step 9:** Yes
-
-### Step 10 - Deployment readiness
-
-- [ ] Document local setup and required environment variables.
-- [ ] Prepare frontend and backend deployment configuration.
-- [ ] Verify GitHub repository state and commit history.
-- [ ] Add the live deployment link after deployment.
-
-**Approval required before Step 10:** Yes
-
-## 5. Assumptions and Items to Confirm
-
-- MongoDB Atlas or local MongoDB credentials are available.
-- RapidMiner provides an accessible endpoint and credentials, or can be represented initially with a mock/fallback adapter.
-- Tailwind CSS is confirmed for frontend styling.
-- The clothing brand name is confirmed as **Knit and Thread**.
-- A complete seeded demo catalog is allowed unless the assignment specifies a particular dataset.
-
-## 6. Testing Guide
-
-All backend API examples below are designed for **Postman**. Keep MongoDB running and the backend server started before sending requests. Create `.env` from `.env.example`, then configure `MONGO_URI`, a private `JWT_SECRET`, and `CLIENT_URL`. For product image uploads, add your Cloudinary `CLOUD_NAME`, `API_KEY`, and `API_SECRET` as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; find these values in the Cloudinary dashboard under **Settings → API Keys**. Do not share or commit `.env`. From a terminal in `ecommerce-backend`, start the server with `npm start`.
-
-### Postman setup
-
-1. Create a Postman environment named **Knit and Thread - Local**.
-2. Add these environment variables:
-
-   | Variable | Initial value |
-   |---|---|
-   | `baseUrl` | `http://localhost:5000` |
-   | `userToken` | *(leave empty)* |
-   | `adminToken` | *(leave empty)* |
-   | `productId` | *(leave empty)* |
-   | `orderId` | *(leave empty)* |
-
-3. Select this environment in Postman.
-4. Create a collection named **Knit and Thread API**. For authenticated requests, select **Authorization → Bearer Token** and enter `{{userToken}}` or `{{adminToken}}`.
-5. To save values returned from requests, open **Scripts → Post-response** for that request and add the small Postman script shown below.
-
-The backend tests can be run separately from a terminal in `ecommerce-backend` with `npm test`. Tests currently cover authentication error handling, product sorting validation, order pricing/inventory, and recommendation fallback.
-
-### Step 1 - API and configuration check
-
-Create a **GET** request to `{{baseUrl}}/api/status`. Expect **200 OK** and an app name of `Knit and Thread`.
-
-Try a **GET** request to `{{baseUrl}}/api/does-not-exist`. Expect **404 Not Found** with a JSON error.
-
-### Step 2 - Database models
-
-The models are exercised through the registration, product, and order requests below. Check that invalid required values are rejected, and that the `users`, `products`, and `orders` collections appear in MongoDB after the corresponding requests.
-
-### Step 3 - Register, log in, and verify profile access
-
-Create a **POST** request to `{{baseUrl}}/api/auth/register`. Under **Body → raw → JSON**, enter:
-
-```json
-{
-  "name": "Test Customer",
-  "email": "customer@example.com",
-  "password": "Password123!"
-}
+```sh
+cd ecommerce-backend
+npm install
 ```
 
-Expect **201 Created** and a token. In **Scripts → Post-response**, save it:
-
-```javascript
-pm.environment.set("userToken", pm.response.json().token);
+```sh
+cd ecommerce-frontend
+npm install
 ```
 
-Create a **POST** request to `{{baseUrl}}/api/auth/login` with the same email and password. Expect **200 OK**. If the registration script saved the token, this login script will refresh it:
+Create `ecommerce-backend/.env` from `ecommerce-backend/.env.example` and configure the required values:
 
-```javascript
-pm.environment.set("userToken", pm.response.json().token);
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/knit-and-thread
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
-Test the following requests:
+Set `MONGO_URI` to your MongoDB connection string. Use a private, randomly generated `JWT_SECRET`. Cloudinary values are optional unless uploading product images. Do not commit `.env` files or share their secrets.
 
-| Method | URL | Authorization | Expected |
-|---|---|---|---|
-| POST | `{{baseUrl}}/api/auth/register` (same email again) | No Auth | `409 Conflict` |
-| POST | `{{baseUrl}}/api/auth/login` (wrong password) | No Auth | `401 Unauthorized` |
-| GET | `{{baseUrl}}/api/profile/me` | No Auth | `401 Unauthorized` |
-| GET | `{{baseUrl}}/api/profile/me` | Bearer `{{userToken}}` | `200 OK`, profile contains no password |
-| PUT | `{{baseUrl}}/api/profile/me` | Bearer `{{userToken}}` | `200 OK` |
-| GET | `{{baseUrl}}/api/profile` | Bearer `{{adminToken}}` | Admin user list |
+Create `ecommerce-frontend/.env` from `ecommerce-frontend/.env.example`:
 
-For the profile update, use **Body → raw → JSON**:
-
-```json
-{
-  "name": "Updated Customer"
-}
+```env
+VITE_API_URL=http://localhost:5000/api
 ```
 
-### Step 4 - Products and orders
+Run the backend and frontend in separate terminals:
 
-#### Prepare an admin account
-
-Public registration creates regular users only. Register a second test user, then in MongoDB Compass open the `users` collection, find that account, and change its `role` to `admin`. Log in with that account in Postman and save its token as `adminToken` using the post-response script:
-
-```javascript
-pm.environment.set("adminToken", pm.response.json().token);
+```sh
+cd ecommerce-backend
+npm run dev
 ```
 
-#### Create and browse a product
-
-Create a **POST** request to `{{baseUrl}}/api/products`. Set **Authorization → Bearer Token** to `{{adminToken}}`. Use this JSON body:
-
-```json
-{
-  "name": "Everyday Knit Sweater",
-  "description": "Soft cotton knit sweater",
-  "category": "Sweaters",
-  "price": 49.99,
-  "stock": 10,
-  "sizes": ["S", "M", "L"],
-  "colors": ["Oatmeal", "Navy"]
-}
+```sh
+cd ecommerce-frontend
+npm run dev
 ```
 
-Expect **201 Created**. Save the returned product ID in **Scripts → Post-response**:
+Open the local URL printed by Vite, normally `http://localhost:5173`. Check the backend at `http://localhost:5000/api/status`.
 
-```javascript
-pm.environment.set("productId", pm.response.json().product._id);
+## API routes
+
+All routes use the `/api` prefix. Protected routes require an `Authorization: Bearer <token>` header. Product and order management routes require an admin token as marked below.
+
+| Area | Method and route | Access |
+|---|---|---|
+| Status | `GET /status` | Public |
+| Authentication | `POST /auth/register`, `POST /auth/login` | Public |
+| Current profile | `GET /profile/me`, `PUT /profile/me`, `DELETE /profile/me` | Signed in |
+| Current user's cart | `GET /profile/me/cart`, `PUT /profile/me/cart` | Signed in |
+| User administration | `GET /profile`, `PUT /profile/:id`, `DELETE /profile/:id` | Admin |
+| Product catalog | `GET /products`, `GET /products/:id` | Public |
+| Product management | `POST /products`, `POST /products/bulk`, `PUT /products/:id`, `DELETE /products/:id` | Admin |
+| Orders | `POST /orders`, `GET /orders`, `GET /orders/:id` | Signed in; admins can view all orders |
+| Order status | `PATCH /orders/:id/status` | Admin |
+| Recommendations | `GET /analytics/recommendations?limit=8` | Signed in |
+
+Public registration creates a regular user. For local admin development, register an account, change its `role` to `admin` in MongoDB, then sign in again.
+
+## Development commands
+
+Run frontend commands from `ecommerce-frontend`:
+
+```sh
+npm run dev
+npm test
+npm run lint
+npm run build
 ```
 
-#### Create multiple products in one request
+Run backend commands from `ecommerce-backend`:
 
-Create a **POST** request to `{{baseUrl}}/api/products/bulk` with **Authorization → Bearer Token** set to `{{adminToken}}`. Set **Body → raw → JSON** to a top-level array of product objects:
-
-```json
-[
-  {
-    "name": "Everyday Knit Sweater",
-    "description": "Soft cotton knit sweater",
-    "category": "Sweaters",
-    "price": 49.99,
-    "stock": 10,
-    "sizes": ["S", "M", "L"],
-    "colors": ["Oatmeal", "Navy"]
-  },
-  {
-    "name": "Wool Scarf",
-    "description": "A warm everyday scarf",
-    "category": "Accessories",
-    "price": 24.99,
-    "stock": 15,
-    "sizes": ["One size"],
-    "colors": ["Olive", "Charcoal"]
-  }
-]
+```sh
+npm run dev
+npm test
+npm start
 ```
 
-Expect **201 Created**, with `count` and a `products` array in the response. The batch limit is 100 products. If any product has invalid fields or values, expect **400 Bad Request** with the invalid array indexes; validation happens before insertion, so no products in that invalid batch are created. Only an admin can use this endpoint.
+## Project layout
 
-Now create these requests:
-
-| Method | URL | Authorization | Purpose |
-|---|---|---|---|
-| GET | `{{baseUrl}}/api/products` | No Auth | List products |
-| GET | `{{baseUrl}}/api/products?search=knit&category=Sweaters&minPrice=20&sort=price&order=asc&page=1&limit=10` | No Auth | Search, filter, sort, paginate |
-| GET | `{{baseUrl}}/api/products/{{productId}}` | No Auth | Product detail |
-| PUT | `{{baseUrl}}/api/products/{{productId}}` | Bearer `{{adminToken}}` | Update a product |
-| DELETE | `{{baseUrl}}/api/products/{{productId}}` | Bearer `{{adminToken}}` | Delete a product after order tests |
-
-Try product creation with `{{userToken}}`; expect **403 Forbidden**. Invalid sort options, price ranges, pagination, and product IDs should return **400 Bad Request**.
-
-#### Place and track an order
-
-Record the product’s stock from its detail request. Create a **POST** request to `{{baseUrl}}/api/orders`, using **Authorization → Bearer Token** with `{{userToken}}`. Use this JSON body:
-
-```json
-{
-  "items": [
-    {
-      "product": "{{productId}}",
-      "quantity": 1,
-      "size": "M",
-      "color": "Navy"
-    }
-  ],
-  "shippingAddress": {
-    "fullName": "Test Customer",
-    "addressLine1": "10 Example Street",
-    "city": "Toronto",
-    "state": "Ontario",
-    "postalCode": "A1A 1A1",
-    "country": "Canada",
-    "phone": "555-0100"
-  },
-  "paymentMethod": "cash_on_delivery"
-}
+```text
+ecommerce-backend/
+  config/       MongoDB connection
+  controllers/  Authentication, profiles, products, orders, analytics
+  middleware/   Authentication, authorization, upload, error handling
+  models/       User, product, and order schemas
+  routes/       Express API routes
+  test/         Backend API/controller tests
+ecommerce-frontend/
+  src/api/      Axios client
+  src/components/ Shared layout, navigation, and product components
+  src/pages/    Storefront, cart, checkout, account, and admin pages
+  src/redux/    Store, slices, and API thunks
+  test/         Frontend state tests
 ```
 
-Expect **201 Created**. Save the order ID:
+## Current limitations
 
-```javascript
-pm.environment.set("orderId", pm.response.json().order._id);
-```
-
-The order total should use the product’s saved price, and stock should decrease by one. Shipping currently costs zero; no payment processor is connected.
-
-| Method | URL | Authorization | Expected |
-|---|---|---|---|
-| GET | `{{baseUrl}}/api/orders` | Bearer `{{userToken}}` | User’s orders |
-| GET | `{{baseUrl}}/api/orders/{{orderId}}` | Bearer `{{userToken}}` | That user’s order |
-| PATCH | `{{baseUrl}}/api/orders/{{orderId}}/status` | Bearer `{{adminToken}}` | Admin updates status |
-
-For the **PATCH** body, select **Body → raw → JSON** and enter `{ "status": "cancelled" }` while the order is still pending. Confirm its stock is restored. Alternatively, test normal progression with `confirmed`, then `shipped`, then `delivered`. A regular user changing order status or accessing another user’s order should receive **403 Forbidden**.
-
-### Step 5 - Recommendations
-
-Create a **GET** request to `{{baseUrl}}/api/analytics/recommendations?limit=8` with **Authorization → Bearer Token** set to `{{userToken}}`.
-
-- Without a RapidMiner URL configured, expect **200 OK** and `"source": "fallback"`.
-- To connect RapidMiner, set `RAPIDMINER_RECOMMENDATION_URL` in the backend `.env`; optionally set `RAPIDMINER_API_KEY`.
-- RapidMiner receives a **POST** JSON body containing the signed-in user ID and limit. If configured, the API key is sent as a Bearer token.
-- RapidMiner should return a `recommendations` array containing product IDs, for example `{ "recommendations": [{ "productId": "<MongoDB product ID>" }] }`.
-- Only matching in-stock products are returned. If RapidMiner is unavailable or returns no usable products, the API responds with catalog-based fallback recommendations.
-- Missing/invalid authentication should return **401**. A limit outside 1-20 should return **400**.
-
-### Step 6 - Frontend shell checks
-
-- Create `ecommerce-frontend/.env` from `.env.example` and set `VITE_API_URL` to the backend API base URL.
-- Start the frontend from a terminal in `ecommerce-frontend` with `npm run dev`, then open the displayed local URL in a browser.
-- Confirm Tailwind styling and branding render, the Navbar/Footer appear, and the Shop, Our story, Contact, Cart, Orders, and Login links navigate to their pages.
-- At a narrow mobile viewport, open the menu and verify its links are visible and usable.
-- `npm run build` and `npm run lint` both pass for the frontend.
-
-### Step 7 - Redux, authentication, and protected route checks
-
-- Run `npm test` in `ecommerce-frontend` to verify cart variant lines, stock limits, quantity updates, removals, and totals.
-- Run `npm run lint` and `npm run build` in `ecommerce-frontend`.
-- In a browser, open `http://localhost:5173/orders` with no token; it should redirect to `http://localhost:5173/login`.
-- To check session restoration, obtain a valid token with the Postman login request, then add a browser Local Storage entry named `knit-and-thread-token` for the frontend origin and set its value to that token.
-- Reload `/orders`; the app should validate the token using `GET /api/profile/me`, display the signed-in user in the Navbar, and show the order history.
-- Select **Sign out** in the Navbar; confirm the token is removed and visiting `/orders` redirects to `/login`.
-
-### Step 8 - Application and integration checks
-
-- In the browser, open `/shop`, search for a catalog item, try category and price filters, change sort order, and page through results when more than 12 products exist.
-- Open a product, select an available size/color, add it to the bag, and verify its variant, quantity, subtotal, and stock limit on `/cart`.
-- With no active session, use **Sign in to checkout**; after signing in, checkout should return to the protected checkout page.
-- In checkout, enter a valid shipping address, select **Cash on delivery**, place the order, then confirm its status and address in order tracking and `/orders`.
-- Use Postman `GET {{baseUrl}}/api/orders` with the user token to verify the new order. Cancel a pending test order with the admin token to restore its reserved stock, as described in the order API test above.
-- Try mismatched registration passwords and incomplete/invalid contact fields; confirm the browser/client validation appears. Contact submission is a local validation demonstration and does not send an email or save a message.
-- Sign in to view the **Picked for you** section; it uses the authenticated recommendations endpoint and the backend's fallback when RapidMiner is unavailable.
-- Sign in as an admin and choose **Add products** in the Navbar. Add multiple product rows and submit; confirm the success count. A regular user visiting `/admin/products/bulk` should be redirected away.
-- Try an invalid product row in a multi-product batch; the indexed validation error should appear and the batch should not be created.
-- Check the pages at a mobile viewport (for example 375px wide), including the Navbar menu, product grid, cart, and checkout form.
-- `npm test`, `npm run lint`, and `npm run build` should all pass in `ecommerce-frontend`.
-
-### Steps 9-10 - Quality and deployment checks
-
-- Test API error/loading states and edge cases, including expired sessions and out-of-stock checkout.
-- Test responsive layouts and direct navigation to each route.
-- After deployment, repeat the Postman API requests using the deployed backend URL and test the deployed site in a browser.
-- Record frontend and backend deployment URLs in this README.
-
-## 7. Approval Gate
-
-Steps 1 through 8 are complete. Implementation is paused before Step 9.
-
-Please approve **Step 9** to begin the quality and responsiveness phase.
+- Checkout supports cash on delivery only; online payment processing is not connected.
+- Guest carts are not persisted across browser refreshes. Sign in to save the cart to the account.
+- The contact form does not send or store messages.
+- The Our Story route is a placeholder.
+- Custom Fit / Concierge is disabled.
