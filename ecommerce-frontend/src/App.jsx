@@ -6,9 +6,11 @@ import SiteLayout from './components/SiteLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import RoutePlaceholder from './pages/RoutePlaceholder.jsx'
 import AdminBulkProducts from './pages/AdminBulkProducts.jsx'
+import AdminConcierge from './pages/AdminConcierge.jsx'
 import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Contact from './pages/Contact.jsx'
+import ConciergeRequests from './pages/ConciergeRequests.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import Orders from './pages/Orders.jsx'
@@ -65,9 +67,11 @@ function App() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:orderId" element={<Orders />} />
+          <Route path="concierge/requests" element={<ConciergeRequests />} />
         </Route>
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route path="admin/products/bulk" element={<AdminBulkProducts />} />
+          <Route path="admin/concierge" element={<AdminConcierge />} />
         </Route>
         <Route
           path="about"

@@ -4,6 +4,7 @@ const cors = require("cors");
 const express = require("express");
 
 const analyticsRoutes = require("./routes/analyticsRoutes");
+const conciergeRoutes = require("./routes/conciergeRoutes");
 const dbConnection = require("./config/dbConnection");
 const { errorHandler, notFound } = require("./middleware/errorHandler");
 const authenticationRoutes = require("./routes/authenticationRoutes");
@@ -33,6 +34,7 @@ app.use("/api/profile", userProfileRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/concierge", conciergeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

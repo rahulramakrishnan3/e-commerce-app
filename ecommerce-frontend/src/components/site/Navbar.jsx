@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router-dom'
+import axiosInstance from '../../api/axiosInstance.js'
 import {
   logoutUser,
   selectCurrentUser,
@@ -25,6 +26,8 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [bagOpen, setBagOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [newUserRequests, setNewUserRequests] = useState(0)
+  const [newAdminRequests, setNewAdminRequests] = useState(0)
   const profileMenuRef = useRef(null)
   const dispatch = useDispatch()
   const isAuthenticated = useSelector(selectIsAuthenticated)
@@ -32,6 +35,44 @@ function Navbar() {
   const cartItemCount = useSelector(selectCartItemCount)
   const cartItems = useSelector(selectCartItems)
   const subtotal = useSelector(selectCartSubtotal)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return undefined
+    }
+
+    let active = true
+    const refreshRequestCounts = async () => {
+      try {
+        const { data } = await axiosInstance.get('/concierge/mine')
+        if (active) {
+          setNewUserRequests(data.requests.filter((request) => request.status === 'new').length)
+        }
+      } catch {
+        if (active) setNewUserRequests(0)
+      }
+
+      if (user?.role === 'admin') {
+        try {
+          const { data } = await axiosInstance.get('/concierge')
+          if (active) {
+            setNewAdminRequests(data.requests.filter((request) => request.status === 'new').length)
+          }
+        } catch {
+          if (active) setNewAdminRequests(0)
+        }
+      }
+    }
+
+    refreshRequestCounts()
+    const interval = window.setInterval(refreshRequestCounts, 10000)
+    window.addEventListener('concierge-requests-updated', refreshRequestCounts)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('concierge-requests-updated', refreshRequestCounts)
+    }
+  }, [isAuthenticated, user?.id, user?.role])
 
   useEffect(() => {
     if (!profileOpen) {
@@ -97,14 +138,32 @@ function Navbar() {
                 {profileOpen && (
                   <div className="absolute right-0 top-full mt-3 w-52 border border-parchment bg-ivory p-2 text-left">
                     {user.role === 'admin' && (
-                      <NavLink
-                        className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-burgundy hover:bg-champagne"
-                        onClick={() => setProfileOpen(false)}
-                        to="/admin/products/bulk"
-                      >
-                        Add products
-                      </NavLink>
+                      <>
+                        <NavLink
+                          className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-burgundy hover:bg-champagne"
+                          onClick={() => setProfileOpen(false)}
+                          to="/admin/products/bulk"
+                        >
+                          Add products
+                        </NavLink>
+                        <NavLink
+                          className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-burgundy hover:bg-champagne"
+                          onClick={() => setProfileOpen(false)}
+                          to="/admin/concierge"
+                        >
+                          Concierge requests
+                          {newAdminRequests > 0 && <span aria-label={`${newAdminRequests} new requests`} className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-vermilion px-1.5 py-0.5 text-[10px] text-white">{newAdminRequests}</span>}
+                        </NavLink>
+                      </>
                     )}
+                    <NavLink
+                      className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne"
+                      onClick={() => setProfileOpen(false)}
+                      to="/concierge/requests"
+                    >
+                      Custom fit requests
+                      {newUserRequests > 0 && <span aria-label={`${newUserRequests} new requests`} className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-vermilion px-1.5 py-0.5 text-[10px] text-white">{newUserRequests}</span>}
+                    </NavLink>
                     <NavLink
                       className="block px-3 py-3 text-xs font-semibold uppercase tracking-widest text-taupe hover:bg-champagne"
                       onClick={() => setProfileOpen(false)}
@@ -189,14 +248,32 @@ function Navbar() {
                   {user.name} · Profile
                 </NavLink>
                 {user.role === 'admin' && (
-                  <NavLink
-                    className="rounded px-3 py-3 text-sm text-burgundy"
-                    onClick={() => setMenuOpen(false)}
-                    to="/admin/products/bulk"
-                  >
-                    Add products
-                  </NavLink>
+                  <>
+                    <NavLink
+                      className="rounded px-3 py-3 text-sm text-burgundy"
+                      onClick={() => setMenuOpen(false)}
+                      to="/admin/products/bulk"
+                    >
+                      Add products
+                    </NavLink>
+                    <NavLink
+                      className="rounded px-3 py-3 text-sm text-burgundy"
+                      onClick={() => setMenuOpen(false)}
+                      to="/admin/concierge"
+                    >
+                      Concierge requests
+                      {newAdminRequests > 0 && <span aria-label={`${newAdminRequests} new requests`} className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-vermilion px-1.5 py-0.5 text-[10px] text-white">{newAdminRequests}</span>}
+                    </NavLink>
+                  </>
                 )}
+                <NavLink
+                  className="rounded px-3 py-3 text-sm text-[#625f57]"
+                  onClick={() => setMenuOpen(false)}
+                  to="/concierge/requests"
+                >
+                  Custom fit requests
+                  {newUserRequests > 0 && <span aria-label={`${newUserRequests} new requests`} className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-vermilion px-1.5 py-0.5 text-[10px] text-white">{newUserRequests}</span>}
+                </NavLink>
                 <button
                   className="rounded px-3 py-3 text-left text-sm text-[#625f57]"
                   onClick={signOut}
