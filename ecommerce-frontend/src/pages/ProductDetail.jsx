@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { FiMinus, FiPlus } from 'react-icons/fi'
+import { FiMinus, FiPlus, FiX } from 'react-icons/fi'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import { addItem, selectCartItems } from '../redux/slices/cartSlice.js'
+import axiosInstance from '../api/axiosInstance.js'
 import { clearSelectedProduct } from '../redux/slices/productSlice.js'
 import { fetchProductById } from '../redux/thunks/productThunks.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
@@ -14,9 +15,13 @@ function ProductDetailContent({ productId }) {
     (state) => state.products,
   )
   const cartItems = useSelector(selectCartItems)
+  const user = useSelector((state) => state.auth.user)
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const [conciergeOpen, setConciergeOpen] = useState(false)
+  const [conciergeStatus, setConciergeStatus] = useState('idle')
+  const [conciergeError, setConciergeError] = useState('')
 
   useEffect(() => {
     dispatch(fetchProductById(productId))
@@ -68,6 +73,39 @@ function ProductDetailContent({ productId }) {
 
   const handleAddToBag = () => {
     dispatch(addItem({ product, quantity, size, color }))
+  }
+
+  const handleConciergeSubmit = async (event) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    setConciergeStatus('loading')
+    setConciergeError('')
+    const formData = new FormData(form)
+    const values = Object.fromEntries(formData.entries())
+    try {
+      await axiosInstance.post('/concierge', {
+        productId: product._id,
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        preferredColor: values.preferredColor,
+        measurements: {
+          height: values.height,
+          bust: values.bust,
+          waist: values.waist,
+          hip: values.hip,
+          shoulder: values.shoulder,
+          sleeve: values.sleeve,
+        },
+        fitDetails: values.fitDetails,
+      })
+      setConciergeStatus('succeeded')
+      window.dispatchEvent(new Event('concierge-requests-updated'))
+      form.reset()
+    } catch (requestError) {
+      setConciergeStatus('failed')
+      setConciergeError(requestError.response?.data?.message || getErrorMessage(requestError, 'Your request could not be submitted.'))
+    }
   }
 
   return (
@@ -174,7 +212,7 @@ function ProductDetailContent({ productId }) {
           </span>
         </div>
 
-        <div className="mt-8 grid max-w-sm gap-3 sm:grid-cols-2">
+        <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-2">
           {isInBag ? (
             <Link className="app-primary-button flex items-center justify-center px-5 text-center" to="/cart">
               Go to Bag
@@ -189,6 +227,17 @@ function ProductDetailContent({ productId }) {
               {remainingStock < 1 ? 'Unavailable' : 'Add to Bag'}
             </button>
           )}
+          <button
+            className="app-primary-button px-5"
+            onClick={() => {
+              setConciergeOpen(true)
+              setConciergeStatus('idle')
+              setConciergeError('')
+            }}
+            type="button"
+          >
+            Custom Fit / Concierge
+          </button>
         </div>
         <div className="mt-8 max-w-sm border-y border-parchment">
           <details className="border-b border-parchment py-4">
@@ -201,14 +250,14 @@ function ProductDetailContent({ productId }) {
           </details>
         </div>
       </div>
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-parchment bg-ivory p-3 sm:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-2 gap-2 border-t border-parchment bg-ivory p-3 sm:hidden">
         {isInBag ? (
-          <Link className="app-primary-button flex w-full items-center justify-center text-center" to="/cart">
+          <Link className="app-primary-button flex items-center justify-center text-center" to="/cart">
             Go to Bag
           </Link>
         ) : (
           <button
-            className="app-primary-button w-full"
+            className="app-primary-button"
             disabled={remainingStock < 1}
             onClick={handleAddToBag}
             type="button"
@@ -216,7 +265,119 @@ function ProductDetailContent({ productId }) {
             {remainingStock < 1 ? 'Unavailable' : 'Add to Bag'}
           </button>
         )}
+        <button
+          className="app-primary-button px-2 text-xs"
+          onClick={() => {
+            setConciergeOpen(true)
+            setConciergeStatus('idle')
+            setConciergeError('')
+          }}
+          type="button"
+        >
+          Custom Fit
+        </button>
       </div>
+      {conciergeOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-0 sm:items-center sm:p-5">
+          <section
+            aria-labelledby="concierge-title"
+            aria-modal="true"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-ivory p-5 sm:p-8"
+            role="dialog"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-parchment pb-5">
+              <div>
+                <p className="text-xs uppercase tracking-[0.18em] text-[#526553]">Personal tailoring</p>
+                <h2 className="mt-2 font-serif text-3xl text-[#292b25]" id="concierge-title">Custom Fit / Concierge</h2>
+                <p className="mt-2 text-sm text-taupe">Share your fit details and our team will contact you about {product.name}.</p>
+              </div>
+              <button
+                aria-label="Close custom fit form"
+                className="p-2 text-[#625f57]"
+                onClick={() => setConciergeOpen(false)}
+                type="button"
+              >
+                <FiX aria-hidden="true" size={20} />
+              </button>
+            </div>
+
+            {conciergeStatus === 'succeeded' ? (
+              <div className="py-8" role="status">
+                <h3 className="font-serif text-2xl text-[#292b25]">Request received</h3>
+                <p className="mt-3 text-sm leading-6 text-taupe">Thank you. Our concierge team will contact you to discuss measurements, fit, and next steps.</p>
+                <button className="app-primary-button mt-6 px-6" onClick={() => setConciergeOpen(false)} type="button">Done</button>
+              </div>
+            ) : !user ? (
+              <div className="py-8">
+                <h3 className="font-serif text-2xl text-[#292b25]">Sign in to start a request</h3>
+                <p className="mt-3 text-sm leading-6 text-taupe">Custom fit requests are saved to your account so you can track each step from your profile.</p>
+                <div className="mt-6 flex flex-wrap gap-4">
+                  <Link
+                    className="app-primary-button px-6"
+                    state={{ from: { pathname: `/products/${product._id}` } }}
+                    to="/login"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    className="self-center text-sm text-[#526553] underline"
+                    state={{ from: { pathname: `/products/${product._id}` } }}
+                    to="/register"
+                  >
+                    Create account
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form className="mt-6 space-y-6" onSubmit={handleConciergeSubmit}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="text-xs font-medium text-[#625f57]">Name
+                    <input autoComplete="name" className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm" defaultValue={user?.name || ''} maxLength={100} name="name" required />
+                  </label>
+                  <label className="text-xs font-medium text-[#625f57]">Email
+                    <input autoComplete="email" className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm" defaultValue={user?.email || ''} name="email" required type="email" />
+                  </label>
+                  <label className="text-xs font-medium text-[#625f57]">Phone
+                    <input autoComplete="tel" className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm" maxLength={40} name="phone" required type="tel" />
+                  </label>
+                  {product.colors?.length > 0 && (
+                    <label className="text-xs font-medium text-[#625f57]">Preferred color
+                      <select className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm" defaultValue={color} name="preferredColor">
+                        {product.colors.map((option) => <option key={option} value={option}>{option}</option>)}
+                      </select>
+                    </label>
+                  )}
+                </div>
+
+                <fieldset>
+                  <legend className="font-serif text-xl text-[#292b25]">Measurements <span className="font-sans text-xs font-normal text-taupe">(cm or inches)</span></legend>
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {[
+                      ['height', 'Height'], ['bust', 'Bust / chest'], ['waist', 'Waist'],
+                      ['hip', 'Hip'], ['shoulder', 'Shoulder'], ['sleeve', 'Sleeve length'],
+                    ].map(([field, label]) => (
+                      <label className="text-xs font-medium text-[#625f57]" key={field}>{label}
+                        <input className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm" maxLength={40} name={field} placeholder="Optional" />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="block text-xs font-medium text-[#625f57]">Fit notes or questions
+                  <textarea className="mt-2 w-full border border-[#d9d6cd] bg-white px-3 py-3 text-sm" maxLength={2000} name="fitDetails" placeholder="Tell us about your preferred fit, occasion, or any questions." rows={4} />
+                </label>
+                <p className="text-xs leading-5 text-taupe">Please provide at least one measurement or a fit note. Our team will follow up before any tailoring is confirmed.</p>
+                {conciergeError && <p className="bg-[#f7ebe7] p-3 text-sm text-[#8b3c2d]" role="alert">{conciergeError}</p>}
+                <div className="flex flex-col-reverse gap-3 border-t border-parchment pt-5 sm:flex-row sm:justify-end">
+                  <button className="border border-parchment px-6 py-3 text-sm" onClick={() => setConciergeOpen(false)} type="button">Cancel</button>
+                  <button className="app-primary-button px-6" disabled={conciergeStatus === 'loading'} type="submit">
+                    {conciergeStatus === 'loading' ? 'Sending request...' : 'Request a consultation'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
     </section>
   )
 }

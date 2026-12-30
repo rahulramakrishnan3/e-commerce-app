@@ -11,7 +11,8 @@ A responsive MERN e-commerce application for the Knit and Thread clothing brand.
 - Shop page search by product text, category filtering, minimum and maximum price, sorting by newest, price, or name, and pagination.
 - Product cards show category, price, product image, stock or made-to-order status, and dispatch estimate.
 - Product detail pages show description, images, available size and color options, stock, quantity controls, and fabric, care, shipping, and tailoring information.
-- Custom Fit / Concierge is currently disabled.
+- Custom Fit / Concierge requests collect contact details, optional garment measurements, a preferred color, and fit notes for a selected product.
+- Signed-in customers can submit concierge requests. Requests are linked to their account, stored in MongoDB, and visible from the profile's **Custom fit requests** page. A profile badge counts requests in the **new** state and clears when admins move a request to contacted, completed, or closed. Admins also see a badge for all new requests and can review or update each status.
 - Catalog-based recommendations use categories from the user's recent orders; when there is no order history, featured in-stock products are used, with a general in-stock fallback.
 
 ### Accounts and access control
@@ -36,6 +37,7 @@ A responsive MERN e-commerce application for the Knit and Thread clothing brand.
 ### Admin tools
 
 - Admins can create product entries with name, description, category, price, stock, sizes, colors, images, and featured status.
+- Admins can open the Concierge requests page to review customer contact and fit details and update request status.
 - The admin product form supports multiple product entries in one workflow, up to 100 products.
 - Product image upload supports up to 10 images per product, each 5 MB or smaller, through Cloudinary configuration.
 - Product update and delete API routes are available to admins.
@@ -125,6 +127,8 @@ All routes use the `/api` prefix. Protected routes require an `Authorization: Be
 | Orders | `POST /orders`, `GET /orders`, `GET /orders/:id` | Signed in; admins can view all orders |
 | Order status | `PATCH /orders/:id/status` | Admin |
 | Recommendations | `GET /analytics/recommendations?limit=8` | Signed in |
+| Custom fit request | `POST /concierge`, `GET /concierge/mine` | Signed in |
+| Concierge request management | `GET /concierge`, `PATCH /concierge/:id/status` | Admin |
 
 Public registration creates a regular user. For local admin development, register an account, change its `role` to `admin` in MongoDB, then sign in again.
 
@@ -171,4 +175,3 @@ ecommerce-frontend/
 - Guest carts are not persisted across browser refreshes. Sign in to save the cart to the account.
 - The contact form does not send or store messages.
 - The Our Story route is a placeholder.
-- Custom Fit / Concierge is disabled.
