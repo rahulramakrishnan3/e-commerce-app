@@ -85,24 +85,8 @@ function Shop() {
         </p>
       </div>
 
-      <div className="mb-5 flex gap-2 overflow-x-auto border-b border-parchment pb-4 dark:border-plum-border">
-        {['Silk', 'Zari', 'Handloom', 'Ready to Ship'].map((craft) => (
-          <button
-            key={craft}
-            className="app-primary-button shrink-0 px-4"
-            onClick={() => {
-              setPage(1)
-              setFilters((current) => ({ ...current, search: craft }))
-            }}
-            type="button"
-          >
-            {craft}
-          </button>
-        ))}
-      </div>
-
       <form
-        className="sticky top-0 z-20 mb-9 grid gap-4 border-y border-parchment bg-ivory py-5 dark:border-plum-border dark:bg-velvet sm:grid-cols-2 lg:grid-cols-5"
+        className="sticky top-0 z-20 mb-9 grid gap-4 border-y border-parchment bg-ivory py-5 dark:border-plum-border dark:bg-velvet sm:grid-cols-2 lg:grid-cols-6"
         onSubmit={submitFilters}
         ref={filterFormRef}
       >
@@ -146,12 +130,10 @@ function Shop() {
             type="number"
           />
         </label>
-        <div className="flex flex-col justify-end gap-2 sm:flex-row lg:flex-col">
-          <label className="sr-only" htmlFor="shop-sort">
-            Sort products
-          </label>
+        <label className="text-xs font-medium text-[#625f57]" htmlFor="shop-sort">
+          Sort
           <select
-            className="min-h-11 border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
+            className="mt-2 min-h-11 w-full border border-[#d9d6cd] bg-white px-3 text-sm outline-none focus:border-[#526553]"
             defaultValue={filters.sort}
             id="shop-sort"
             name="sort"
@@ -161,19 +143,26 @@ function Shop() {
             <option value="price:desc">Price: high to low</option>
             <option value="name:asc">Name: A to Z</option>
           </select>
-          <button
-            className="app-primary-button min-h-11 px-5"
-            type="submit"
-          >
-            Apply filters
-          </button>
-          <button
-            className="app-primary-button min-h-11 px-5"
-            onClick={clearFilters}
-            type="button"
-          >
-            Clear
-          </button>
+        </label>
+        <div className="flex flex-col justify-end gap-2">
+          <span className="text-xs font-medium text-transparent" aria-hidden="true">
+            Actions
+          </span>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+            <button
+              className="app-primary-button min-h-11 px-5"
+              type="submit"
+            >
+              Apply
+            </button>
+            <button
+              className="app-primary-button min-h-11 px-5"
+              onClick={clearFilters}
+              type="button"
+            >
+              Clear
+            </button>
+          </div>
         </div>
       </form>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FiChevronDown, FiMenu, FiMoon, FiSearch, FiShoppingBag, FiSun, FiX } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router-dom'
@@ -25,6 +25,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [bagOpen, setBagOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const profileMenuRef = useRef(null)
   const [darkMode, setDarkMode] = useState(() => {
     const savedMode = window.localStorage.getItem('evening-couture')
     if (savedMode) {
@@ -42,6 +43,21 @@ function Navbar() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode)
   }, [darkMode])
+
+  useEffect(() => {
+    if (!profileOpen) {
+      return undefined
+    }
+
+    const closeOnOutsideClick = (event) => {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        setProfileOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
+  }, [profileOpen])
 
   const toggleTheme = () => {
     const nextMode = !darkMode
@@ -86,7 +102,7 @@ function Navbar() {
 
           <div className="hidden items-center gap-6 md:flex">
             {isAuthenticated ? (
-              <div className="relative">
+              <div className="relative" ref={profileMenuRef}>
                 <button
                   aria-expanded={profileOpen}
                   className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-taupe hover:text-burgundy dark:text-ash-gold dark:hover:text-brushed-gold"
